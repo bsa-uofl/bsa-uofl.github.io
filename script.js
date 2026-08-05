@@ -2,12 +2,12 @@ const studentContainer = document.querySelector("#student-profiles");
 const alumniContainer = document.querySelector("#alumni-profiles");
 const searchInput = document.querySelector("#profile-search");
 const year = document.querySelector("#year");
+const currentProfiles = window.currentStudentProfiles || [];
+const formerProfiles = window.alumniProfiles || [];
 
 year.textContent = new Date().getFullYear();
 
 function createProfileCard(profile) {
-  const tags = profile.tags.map((tag) => `<li>${tag}</li>`).join("");
-
   return `
     <article class="profile-card">
       <img src="${profile.picture}" alt="Portrait illustration for ${profile.name}" loading="lazy" />
@@ -16,7 +16,6 @@ function createProfileCard(profile) {
         <h3>${profile.name}</h3>
         <p class="profile-title">${profile.title}</p>
         <p>${profile.bio}</p>
-        <ul class="tag-list" aria-label="Interests for ${profile.name}">${tags}</ul>
         <div class="profile-links">
           <a href="mailto:${profile.email}">Email</a>
           <a href="${profile.linkedin}" target="_blank" rel="noreferrer">LinkedIn</a>
@@ -32,8 +31,7 @@ function profileMatchesSearch(profile, query) {
     profile.status,
     profile.title,
     profile.email,
-    profile.bio,
-    ...profile.tags
+    profile.bio
   ]
     .join(" ")
     .toLowerCase();
@@ -42,9 +40,8 @@ function profileMatchesSearch(profile, query) {
 }
 
 function renderProfiles(query = "") {
-  const visibleProfiles = profiles.filter((profile) => profileMatchesSearch(profile, query));
-  const students = visibleProfiles.filter((profile) => profile.status === "current");
-  const alumni = visibleProfiles.filter((profile) => profile.status === "alumni");
+  const students = currentProfiles.filter((profile) => profileMatchesSearch(profile, query));
+  const alumni = formerProfiles.filter((profile) => profileMatchesSearch(profile, query));
 
   studentContainer.innerHTML = students.map(createProfileCard).join("") || emptyState("current students");
   alumniContainer.innerHTML = alumni.map(createProfileCard).join("") || emptyState("alumni");

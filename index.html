@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="BSA UofL alumni and current student directory with profile photos, email, LinkedIn, and bios."
+      content="BSA UofL alumni and current student directory."
     />
     <title>BSA UofL | Alumni & Student Profiles</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,12 +14,12 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20260805-2" />
   </head>
   <body>
     <header class="hero">
       <nav class="nav" aria-label="Main navigation">
-        <a class="brand" href="#top" aria-label="BSA UofL home">bsauofl.github.io</a>
+        <a class="brand" href="#top" aria-label="BSA UofL home">BSA UofL</a>
         <div class="nav-links">
           <a href="#students">Current Students</a>
           <a href="#alumni">Alumni</a>
@@ -28,11 +28,10 @@
       </nav>
 
       <section id="top" class="hero-content">
-        <p class="eyebrow">Bangladeshi Student Association at UofL</p>
+        <p class="eyebrow">Bangladeshi Student Association at University of Louisville</p>
         <h1>Alumni & Current Student Profiles</h1>
         <p class="hero-copy">
-          A living directory for the BSA UofL community featuring members' photos,
-          emails, LinkedIn profiles, biographies, academic interests, and career paths.
+          A living directory for the BSA UofL community.
         </p>
         <div class="hero-actions">
           <a class="button primary" href="#students">Meet current students</a>
@@ -45,11 +44,11 @@
       <section class="directory-controls" aria-label="Directory search and filters">
         <div>
           <p class="eyebrow">Directory</p>
-          <h2>Find members by name, role, interest, or bio</h2>
+          <h2>Find members by name</h2>
         </div>
         <label class="search-label" for="profile-search">
-          <span>Search profiles</span>
-          <input id="profile-search" type="search" placeholder="Search people, fields, companies..." />
+          <!-- <span>Search profiles</span> -->
+          <input id="profile-search" type="search" placeholder="Search people..." />
         </label>
       </section>
 
@@ -70,12 +69,11 @@
       </section>
 
       <section id="about" class="about-card">
-        <p class="eyebrow">About this site</p>
-        <h2>Built for easy updates</h2>
+        <p class="eyebrow">About BSA UofL</p>
+        <!-- <h2>Built for easy updates</h2> -->
         <p>
-          Add or edit people in <code>data/profiles.js</code>. Each profile supports a picture,
-          email, LinkedIn URL, short title, tags, and biography so the directory can grow with
-          the organization.
+            The Bangladesh Student Association at the University of Louisville (BSA UofL) is a student-led organization dedicated to celebrating Bangladeshi culture, building community, and supporting Bangladeshi students at UofL. Through cultural programs, social events, and academic and professional networking, we create opportunities for students to connect, share their heritage, and engage with the wider university community. We welcome everyone interested in learning about Bangladesh and becoming part of our diverse and inclusive community.
+
         </p>
       </section>
     </main>
@@ -84,7 +82,8 @@
       <p>&copy; <span id="year"></span> BSA UofL. Built for bsauofl.github.io.</p>
     </footer>
 
-    <script src="data/profiles.js"></script>
-    <script src="script.js"></script>
+    <script src="data/current-students/profiles.js?v=20260805-2"></script>
+    <script src="data/alumni/profiles.js?v=20260805-2"></script>
+    <script src="script.js?v=20260805-2"></script>
   </body>
 </html>

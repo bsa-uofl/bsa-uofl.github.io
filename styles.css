@@ -229,24 +229,6 @@ input[type="search"] {
   font-weight: 700;
 }
 
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  margin: 18px 0;
-  list-style: none;
-}
-
-.tag-list li {
-  border-radius: 999px;
-  background: #f5ead6;
-  color: #664305;
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
 .profile-links {
   display: flex;
   gap: 10px;
