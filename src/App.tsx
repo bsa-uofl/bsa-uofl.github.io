@@ -37,6 +37,9 @@ const filters: { id: Group; label: string }[] = [
   { id: "current", label: "Current students" },
   { id: "alumni", label: "Alumni" },
 ]
+const directoryPageSize = 12
+const programs = [...new Set(profiles.map(profile => profile.program))].sort((a, b) => a.localeCompare(b))
+const graduationYears = [...new Set(profiles.filter(profile => profile.group === "alumni" && profile.year).map(profile => profile.year!))].sort((a, b) => b - a)
 
 const mainLinks = [
   { id: "directory", label: "Directory", title: "Meet our community", description: "Find current students and alumni.", icon: "people" },
@@ -259,24 +262,51 @@ function Home() {
 
 function Directory() {
   const [params, setParams] = useSearchParams()
+  const resultsRef = useRef<HTMLParagraphElement>(null)
   const selected = params.get("group")
   const group: Group = selected === "alumni" || selected === "current" ? selected : "all"
   const query = params.get("q") ?? ""
   const search = query.trim().toLowerCase()
+  const program = programs.includes(params.get("program") ?? "") ? params.get("program")! : ""
+  const year = group === "alumni" && graduationYears.includes(Number(params.get("year"))) ? params.get("year")! : ""
   const results = profiles.filter(profile =>
     (group === "all" || group === profile.group) &&
+    (!program || profile.program === program) &&
+    (!year || profile.year === Number(year)) &&
     [profile.name, profile.program, profile.bio, profile.email, profile.year, profile.group === "current" ? "current student" : "alumni"].join(" ").toLowerCase().includes(search),
   ).sort((a, b) => {
     if (a.group !== b.group) return a.group === "current" ? -1 : 1
     if (a.group === "alumni" && b.group === "alumni") return (b.year ?? 0) - (a.year ?? 0) || a.name.localeCompare(b.name)
     return 0
   })
+  const pageCount = Math.max(1, Math.ceil(results.length / directoryPageSize))
+  const requestedPage = Number(params.get("page") ?? 1)
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, pageCount) : 1
+  const pageResults = results.slice((page - 1) * directoryPageSize, page * directoryPageSize)
+  const pageNumbers = Array.from({ length: pageCount }, (_, index) => index + 1)
+    .filter(number => pageCount <= 7 || number === 1 || number === pageCount || Math.abs(number - page) <= 1)
 
-  function updateFilters(nextGroup: Group, nextQuery: string) {
+  function updateFilters(changes: { group?: Group; query?: string; program?: string; year?: string; page?: number }, replace = true) {
+    const nextGroup = changes.group ?? group
+    const nextQuery = changes.query ?? query
+    const nextProgram = changes.program ?? program
+    const nextYear = nextGroup === "alumni" ? changes.year ?? year : ""
+    const nextPage = changes.page ?? 1
     const next = new URLSearchParams()
     if (nextGroup !== "all") next.set("group", nextGroup)
     if (nextQuery) next.set("q", nextQuery)
-    setParams(next, { replace: true })
+    if (nextProgram) next.set("program", nextProgram)
+    if (nextYear) next.set("year", nextYear)
+    if (nextPage > 1) next.set("page", String(nextPage))
+    setParams(next, { replace })
+  }
+
+  function changePage(nextPage: number) {
+    updateFilters({ page: nextPage }, false)
+    window.requestAnimationFrame(() => {
+      resultsRef.current?.focus({ preventScroll: true })
+      resultsRef.current?.scrollIntoView({ block: "start" })
+    })
   }
 
   return <section id="directory" aria-labelledby="directory-title" className={`${shell} pt-13 pb-16 sm:pt-15 sm:pb-20`}>
@@ -286,22 +316,47 @@ function Directory() {
         </div>
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <div role="group" aria-label="Filter member directory" className="flex flex-wrap gap-1 rounded-lg border border-line bg-[#efeee5] p-1">
-            {filters.map(filter => <button key={filter.id} type="button" aria-pressed={group === filter.id} onClick={() => updateFilters(filter.id, query)} className={`min-h-11 cursor-pointer rounded-md px-2.5 py-2 text-sm font-bold transition-colors sm:px-4 ${group === filter.id ? "bg-heritage text-white" : "text-muted hover:bg-white hover:text-heritage"}`}>{filter.label}</button>)}
+            {filters.map(filter => <button key={filter.id} type="button" aria-pressed={group === filter.id} onClick={() => updateFilters({ group: filter.id })} className={`min-h-11 cursor-pointer rounded-md px-2.5 py-2 text-sm font-bold transition-colors sm:px-4 ${group === filter.id ? "bg-heritage text-white" : "text-muted hover:bg-white hover:text-heritage"}`}>{filter.label}</button>)}
           </div>
           <div className="flex min-h-[50px] w-full items-center gap-2.5 rounded-lg border border-line bg-white px-3 text-muted focus-within:border-heritage sm:w-[310px]">
             <Icon name="search" size={20} />
-            <input type="search" value={query} onChange={event => updateFilters(group, event.target.value)} aria-label="Search members" placeholder="Search by name or program" className="min-h-12 min-w-0 flex-1 text-sm text-ink placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
-            {query && <button type="button" aria-label="Clear search" className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-paper" onClick={() => updateFilters(group, "")}><Icon name="close" size={17} /></button>}
+            <input type="search" value={query} onChange={event => updateFilters({ query: event.target.value })} aria-label="Search members" placeholder="Search by name or program" className="min-h-12 min-w-0 flex-1 text-sm text-ink placeholder:text-muted [&::-webkit-search-cancel-button]:hidden" />
+            {query && <button type="button" aria-label="Clear search" className="-mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-paper" onClick={() => updateFilters({ query: "" })}><Icon name="close" size={17} /></button>}
           </div>
         </div>
-        <p className="mt-4 mb-4 text-sm font-semibold text-muted" role="status">{results.length} {results.length === 1 ? "member" : "members"}</p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-bold text-heritage sm:max-w-[360px]">
+            Program
+            <select value={program} onChange={event => updateFilters({ program: event.target.value })} className="min-h-11 w-full rounded-md border border-line bg-white px-3 text-sm font-normal text-ink">
+              <option value="">All programs</option>
+              {programs.map(value => <option key={value} value={value}>{value}</option>)}
+            </select>
+          </label>
+          {group === "alumni" && <label className="flex min-w-[165px] flex-col gap-1 text-sm font-bold text-heritage">
+            Graduation year
+            <select value={year} onChange={event => updateFilters({ year: event.target.value })} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-normal text-ink">
+              <option value="">All years</option>
+              {graduationYears.map(value => <option key={value} value={value}>{value}</option>)}
+            </select>
+          </label>}
+          {(query || program || year) && <button type="button" onClick={() => updateFilters({ group: "all", query: "", program: "", year: "" })} className="min-h-11 text-sm font-bold text-heritage underline">Clear filters</button>}
+        </div>
+        <p ref={resultsRef} tabIndex={-1} className="mt-4 mb-4 scroll-mt-5 text-sm font-semibold text-muted" role="status">{results.length ? `Showing ${(page - 1) * directoryPageSize + 1}–${(page - 1) * directoryPageSize + pageResults.length} of ${results.length} ${results.length === 1 ? "member" : "members"}` : "0 members found"}</p>
         {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {results.map(profile => <ProfileCard key={profile.id} profile={profile} />)}
+          {pageResults.map(profile => <ProfileCard key={profile.id} profile={profile} />)}
         </div> : <div className="rounded-xl border border-line bg-white p-8 text-center">
           <h3 className="font-display text-2xl font-semibold text-heritage">No members found</h3>
           <p className="mt-2 text-sm text-muted">Try another name or program, or reset the filters.</p>
-          <button type="button" onClick={() => updateFilters("all", "")} className={`${redButton} mt-4 cursor-pointer`}>Reset filters</button>
+          <button type="button" onClick={() => updateFilters({ group: "all", query: "", program: "", year: "" })} className={`${redButton} mt-4 cursor-pointer`}>Reset filters</button>
         </div>}
+        {pageCount > 1 && <nav aria-label="Directory pages" className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" disabled={page === 1} onClick={() => changePage(page - 1)} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-bold text-heritage disabled:opacity-45">Previous</button>
+          {pageNumbers.map((number, index) => <span key={number} className="inline-flex items-center gap-2">
+            {index > 0 && number > pageNumbers[index - 1] + 1 && <span aria-hidden="true" className="px-1 text-muted">…</span>}
+            <button type="button" aria-label={`Page ${number}`} aria-current={page === number ? "page" : undefined} onClick={() => changePage(number)} className={`min-h-11 min-w-11 rounded-md border px-2 text-sm font-bold ${page === number ? "border-heritage bg-heritage text-white" : "border-line bg-white text-heritage hover:bg-paper"}`}>{number}</button>
+          </span>)}
+          <button type="button" disabled={page === pageCount} onClick={() => changePage(page + 1)} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-bold text-heritage disabled:opacity-45">Next</button>
+        </nav>}
       </section>
 }
 
