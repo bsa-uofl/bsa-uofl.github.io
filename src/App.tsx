@@ -579,7 +579,7 @@ function SocialLinks() {
     <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">Follow the association on social media or get in touch by email.</p>
     <ul className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {socialChannels.map(({ label, icon, href }) => <li key={label} className="min-w-0 rounded-xl border border-line bg-white">
-        {href ? <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="flex min-h-20 items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-heritage hover:bg-[#e8f2eb]"><span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#e8f2eb]"><Icon name={icon} /></span><span className="flex-1">{label}</span><Icon name="upRight" size={16} /></a> :
+        {href ? <a href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" className="flex min-h-20 items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold text-heritage hover:bg-[#e8f2eb]"><span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#e8f2eb]"><Icon name={icon} /></span><span className="min-w-0 flex-1"><span className="block">{label}</span>{href.startsWith("mailto:") && <span className="block break-all text-xs font-normal text-muted">{href.slice(7)}</span>}</span><Icon name="upRight" size={16} /></a> :
           <div className="flex min-h-20 items-center gap-3 px-4 py-3 text-sm text-muted"><span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#e8f2eb] text-heritage"><Icon name={icon} /></span><div><p className="font-bold text-heritage">{label}</p><p>{icon === "mail" ? "Address not listed" : "Link not listed"}</p></div></div>}
       </li>)}
     </ul>

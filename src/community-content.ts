@@ -25,15 +25,12 @@ export function exampleSchedule(year: number): CalendarEvent[] {
 
 type SocialChannel = { label: string; icon: "instagram" | "facebook" | "people" | "mail" | "video"; href?: string }
 
-const bsaInstagram = "https://www.instagram.com/bsa_uofl/"
-
-// Add official account URLs here; Gmail uses a mailto: link.
 export const socialChannels: SocialChannel[] = [
-  { label: "Instagram", icon: "instagram", href: bsaInstagram },
-  { label: "Facebook page", icon: "facebook" },
-  { label: "Facebook group", icon: "people" },
-  { label: "Gmail", icon: "mail" },
-  { label: "YouTube channel", icon: "video" },
+  { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/bsa_uofl/" },
+  { label: "Facebook page", icon: "facebook", href: "https://www.facebook.com/profile.php?id=61596951713360" },
+  { label: "Facebook group", icon: "people", href: "https://www.facebook.com/groups/993000250746362/" },
+  { label: "Email", icon: "mail", href: "mailto:bsa.louisville@gmail.com" },
+  { label: "YouTube channel", icon: "video", href: "https://www.youtube.com/@bsauofl5132" },
 ]
 
 export type NewsPost = {
