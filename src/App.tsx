@@ -264,7 +264,11 @@ function Directory() {
   const results = profiles.filter(profile =>
     (group === "all" || group === profile.group) &&
     [profile.name, profile.program, profile.bio, profile.email, profile.year, profile.group === "current" ? "current student" : "alumni"].join(" ").toLowerCase().includes(search),
-  )
+  ).sort((a, b) => {
+    if (a.group !== b.group) return a.group === "current" ? -1 : 1
+    if (a.group === "alumni" && b.group === "alumni") return (b.year ?? 0) - (a.year ?? 0) || a.name.localeCompare(b.name)
+    return 0
+  })
 
   function updateFilters(nextGroup: Group, nextQuery: string) {
     const next = new URLSearchParams()
