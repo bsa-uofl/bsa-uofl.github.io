@@ -29,12 +29,12 @@ content:
         type: file
         options: { media: calendars, extensions: [ics] }
       - name: events
-        label: Events entered by hand
+        label: Event posters and manual events
         type: object
         list:
           collapsible: { collapsed: true, summary: "{title} · {date}" }
         fields:
-          - { name: title, label: Event name, type: string, required: true }
+          - { name: title, label: Event name, type: string, required: true, description: Match the iCal title and date to add a poster. Unmatched entries become new events. }
           - name: date
             label: Date
             type: date
@@ -46,7 +46,7 @@ content:
           - { name: details, label: Event details, type: text }
           - { name: contact, label: Public contact name, type: string }
           - { name: contactEmail, label: Public contact email, type: string }
-          - { name: poster, label: Poster, type: image, options: { media: calender_pics } }
+          - { name: poster, label: Poster, type: image, description: Imported details and time stay in place when this is the only field added., options: { media: calender_pics } }
   - name: past_events
     label: Past event photos
     type: file

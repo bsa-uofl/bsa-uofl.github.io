@@ -20,7 +20,7 @@ function manualEvent(event) {
   }
   return {
     id: `manual-${event.date}-${encodeURIComponent(title.toLowerCase())}@bsa-uofl`,
-    title, start, end, allDay, details: event.details, venue: event.venue,
+    title, start, end, allDay, hasStartTime: !allDay, details: event.details, venue: event.venue,
     poster: event.poster, contact: event.contact, contactEmail: event.contactEmail,
   }
 }
@@ -85,8 +85,25 @@ function fold(line) {
 export function makeCalendar(data, importText = "", now = new Date()) {
   const manual = (data.events ?? []).map(manualEvent)
   const eventKey = event => `${event.start.toISODate()}|${String(event.title).trim().toLowerCase()}`
-  const manualKeys = new Set(manual.map(eventKey))
-  const all = [...manual, ...importedEvents(importText, now).filter(event => !manualKeys.has(eventKey(event)))]
+  const imported = importedEvents(importText, now)
+  const importedKeys = new Set(imported.map(eventKey))
+  const manualByKey = new Map(manual.map(event => [eventKey(event), event]))
+  const all = [
+    ...imported.map(event => {
+      const override = manualByKey.get(eventKey(event))
+      if (!override) return event
+      return {
+        ...event,
+        ...(override.poster && { poster: override.poster }),
+        ...(override.details && { details: override.details }),
+        ...(override.venue && { venue: override.venue }),
+        ...(override.contact && { contact: override.contact }),
+        ...(override.contactEmail && { contactEmail: override.contactEmail }),
+        ...(override.hasStartTime && { start: override.start, end: override.end, allDay: override.allDay }),
+      }
+    }),
+    ...manual.filter(event => !importedKeys.has(eventKey(event))),
+  ]
     .sort((a, b) => a.start.toISODate().localeCompare(b.start.toISODate()) || a.start.toMillis() - b.start.toMillis())
   const timestamp = stamp(DateTime.fromJSDate(now))
   const ics = [
