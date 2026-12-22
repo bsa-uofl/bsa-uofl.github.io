@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "sync:events": "node scripts/sync-events.mjs",
     "verify": "node --test scripts/calendar.test.mjs && tsc --noEmit && pnpm build",
     "build": "vite build",
     "preview": "vite preview",

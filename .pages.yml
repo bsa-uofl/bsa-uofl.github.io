@@ -19,33 +19,26 @@ media:
 
 content:
   - name: calendar
-    label: Calendar
+    label: Calendar import
     type: file
     path: content/calendar.json
     fields:
       - name: importFile
         label: Import an iCal file
-        description: Upload a public .ics export. To refresh the import, select a new export and save.
+        description: Upload a public .ics export and save. Events will sync automatically; existing posters, photos, and missing events are retained.
         type: file
         options: { media: calendars, extensions: [ics] }
-      - name: posters
-        label: Calendar posters
-        type: object
-        list:
-          collapsible: { collapsed: true, summary: "{title} · {date}" }
-        fields:
-          - { name: title, label: Event name, type: string, required: true, description: Use the same title as the imported iCal event. }
-          - name: date
-            label: Event date
-            type: date
-            required: true
-            options: { format: yyyy-MM-dd }
-          - { name: poster, label: Poster, type: image, required: true, options: { media: calender_pics } }
-  - name: past_events
-    label: Past event photos
-    type: file
-    path: content/past-events.json
-    list: true
+  - name: events
+    label: Events
+    type: collection
+    path: content/events
+    filename: '{primary}.json'
+    view:
+      primary: title
+      fields: [title, date, status, source, poster]
+      sort: [date, title, status]
+      search: [title, venue, date]
+      default: { sort: date, order: desc }
     fields:
       - { name: title, label: Event name, type: string, required: true }
       - name: date
@@ -53,16 +46,31 @@ content:
         type: date
         required: true
         options: { format: yyyy-MM-dd }
-      - { name: details, label: Short recap, type: text }
+      - { name: source, label: Source, type: select, default: manual, options: { values: [manual, ical] }, readonly: true }
+      - { name: status, label: Sync status, type: select, default: active, options: { values: [active, missing, cancelled, review, superseded] }, readonly: true }
+      - { name: hideFromSite, label: Hide from website and calendar feed, type: boolean, description: Keep the record and images while removing this event from the public site. }
+      - { name: icalUid, type: string, hidden: true }
+      - { name: occurrenceKey, type: string, hidden: true }
+      - { name: startTime, label: Start time (HH:mm), type: string }
+      - { name: endTime, label: End time (HH:mm), type: string }
+      - { name: endDate, label: End date (exclusive for all-day events), type: date, options: { format: yyyy-MM-dd } }
+      - { name: venue, label: Venue, type: string }
+      - { name: details, label: Event details, type: text, description: For imported events, update these details in the iCal source. A blank iCal value will not erase saved details. }
+      - { name: contact, label: Contact name, type: string }
+      - { name: contactEmail, label: Contact email, type: string }
+      - { name: poster, label: Poster, type: image, options: { media: calender_pics } }
+      - { name: recap, label: Short recap for past event gallery, type: text }
       - name: photos
-        label: Event photos (newest first)
+        label: Past event photos (newest first)
         type: object
         list:
-          min: 1
           collapsible: { collapsed: true, summary: "{alt}" }
         fields:
           - { name: image, label: Photo, type: image, required: true, options: { media: calender_pics } }
           - { name: alt, label: Describe the photo for screen readers, type: string, required: true }
+      - { name: reviewReason, label: Import review, type: text, readonly: true }
+      - { name: movedFrom, label: This event replaces, type: reference, description: If the same event was recreated with a new iCal UID, select its previous record. Save to carry its poster and photos forward., options: { collection: events, value: '{path}', label: '{title} ({date})', search: 'title,date' } }
+      - { name: allowDuplicate, label: Confirm this is a separate event with the same name, type: boolean }
   - name: news
     label: News
     type: file

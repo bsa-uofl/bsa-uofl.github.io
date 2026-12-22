@@ -5,7 +5,6 @@ import { calendarEvents } from "virtual:bsa-calendar"
 import { exampleSchedule, socialChannels } from "./community-content"
 import type { CalendarEvent, NewsPost, PastEvent } from "./community-content"
 import newsContent from "../content/news.json"
-import pastEventContent from "../content/past-events.json"
 
 type Group = "all" | "current" | "alumni"
 type Profile = {
@@ -22,10 +21,13 @@ type Profile = {
 
 const profiles = Object.values(import.meta.glob("../content/people/*.json", { eager: true, import: "default" })) as Profile[]
 const posts = (newsContent as NewsPost[]).slice().sort((a, b) => b.date.localeCompare(a.date))
-const pastEvents = (pastEventContent as PastEvent[]).slice().sort((a, b) => b.date.localeCompare(a.date))
+type EventRecord = { title: string; date: string; status?: string; hideFromSite?: boolean; recap?: string; photos?: PastEvent["photos"] }
+const pastEvents = (Object.values(import.meta.glob("../content/events/*.json", { eager: true, import: "default" })) as EventRecord[])
+  .map(event => ({ title: event.title, date: event.date, status: event.status, hideFromSite: event.hideFromSite, details: event.recap, photos: event.photos ?? [] }))
+  .sort((a, b) => b.date.localeCompare(a.date))
 const publishedPastEvents = () => {
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Kentucky/Louisville" })
-  return pastEvents.filter(event => event.date <= today && event.photos?.some(photo => photo.image))
+  return pastEvents.filter(event => event.date <= today && !event.hideFromSite && !["cancelled", "review", "superseded"].includes(event.status ?? "active") && event.photos.some(photo => photo.image))
 }
 const contentDate = (date: string) => new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))
 const webUrl = (value?: string) => value && /^https?:\/\/\S+$/i.test(value) ? value : undefined
