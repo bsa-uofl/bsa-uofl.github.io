@@ -28,25 +28,19 @@ content:
         description: Upload a public .ics export. To refresh the import, select a new export and save.
         type: file
         options: { media: calendars, extensions: [ics] }
-      - name: events
-        label: Event posters and manual events
+      - name: posters
+        label: Calendar posters
         type: object
         list:
           collapsible: { collapsed: true, summary: "{title} · {date}" }
         fields:
-          - { name: title, label: Event name, type: string, required: true, description: Match the iCal title and date to add a poster. Unmatched entries become new events. }
+          - { name: title, label: Event name, type: string, required: true, description: Use the same title as the imported iCal event. }
           - name: date
-            label: Date
+            label: Event date
             type: date
             required: true
             options: { format: yyyy-MM-dd }
-          - { name: startTime, label: Start time, type: string, description: "Optional. Louisville time in 24-hour format (e.g. 17:30). Leave blank for all-day events.", pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
-          - { name: endTime, label: End time, type: string, description: "Optional. Louisville time in 24-hour format (e.g. 19:00).", pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$" }
-          - { name: venue, label: Venue, type: string }
-          - { name: details, label: Event details, type: text }
-          - { name: contact, label: Public contact name, type: string }
-          - { name: contactEmail, label: Public contact email, type: string }
-          - { name: poster, label: Poster, type: image, description: Imported details and time stay in place when this is the only field added., options: { media: calender_pics } }
+          - { name: poster, label: Poster, type: image, required: true, options: { media: calender_pics } }
   - name: past_events
     label: Past event photos
     type: file

@@ -39,7 +39,7 @@ test("imports all-day, UTC, floating, and recurring events while excluding priva
 
 test("matching poster keeps imported details, venue, and time while explicit fields override them", () => {
   const input = calendar(["UID:one", "DTSTART;TZID=America/New_York:20260604T180000", "DTEND;TZID=America/New_York:20260604T190000", "SUMMARY:Annual Event", "DESCRIPTION:Imported contact details", "LOCATION:Campus hall"])
-  const posterOnly = makeCalendar({ events: [{ title: "annual event", date: "2026-06-04", poster: "/calender_pics/poster.webp" }] }, input, now)
+  const posterOnly = makeCalendar({ posters: [{ title: "annual event", date: "2026-06-04", poster: "/calender_pics/poster.webp" }] }, input, now)
   assert.equal(posterOnly.events.length, 1)
   assert.equal(posterOnly.events[0].poster, "/calender_pics/poster.webp")
   assert.equal(posterOnly.events[0].details, "Imported contact details")
@@ -48,6 +48,10 @@ test("matching poster keeps imported details, venue, and time while explicit fie
   const importedFeedEvent = Object.values(ical.sync.parseICS(posterOnly.ics)).find(event => event.type === "VEVENT")
   assert.equal(importedFeedEvent.description, "Imported contact details")
   assert.equal(importedFeedEvent.location, "Campus hall")
+
+  const unmatched = makeCalendar({ posters: [{ title: "Another event", date: "2026-06-04", poster: "/calender_pics/other.webp" }] }, input, now)
+  assert.equal(unmatched.events.length, 1)
+  assert.equal(unmatched.events[0].poster, undefined)
 
   const details = "বাংলাদেশ ".repeat(30).trim()
   const { events, ics } = makeCalendar({ events: [{ title: "annual event", date: "2026-06-04", details, poster: "/poster.webp", startTime: "20:00" }] }, input, now)

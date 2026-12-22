@@ -88,18 +88,19 @@ export function makeCalendar(data, importText = "", now = new Date()) {
   const imported = importedEvents(importText, now)
   const importedKeys = new Set(imported.map(eventKey))
   const manualByKey = new Map(manual.map(event => [eventKey(event), event]))
+  const posterByKey = new Map((data.posters ?? []).map(entry => [`${entry.date}|${String(entry.title).trim().toLowerCase()}`, entry.poster]))
   const all = [
     ...imported.map(event => {
       const override = manualByKey.get(eventKey(event))
-      if (!override) return event
       return {
         ...event,
-        ...(override.poster && { poster: override.poster }),
-        ...(override.details && { details: override.details }),
-        ...(override.venue && { venue: override.venue }),
-        ...(override.contact && { contact: override.contact }),
-        ...(override.contactEmail && { contactEmail: override.contactEmail }),
-        ...(override.hasStartTime && { start: override.start, end: override.end, allDay: override.allDay }),
+        ...(override?.poster && { poster: override.poster }),
+        ...(override?.details && { details: override.details }),
+        ...(override?.venue && { venue: override.venue }),
+        ...(override?.contact && { contact: override.contact }),
+        ...(override?.contactEmail && { contactEmail: override.contactEmail }),
+        ...(override?.hasStartTime && { start: override.start, end: override.end, allDay: override.allDay }),
+        ...(posterByKey.get(eventKey(event)) && { poster: posterByKey.get(eventKey(event)) }),
       }
     }),
     ...manual.filter(event => !importedKeys.has(eventKey(event))),
