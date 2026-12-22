@@ -82,6 +82,38 @@ const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+
 const shell = "mx-auto w-full max-w-[1440px] px-5 sm:px-9 lg:px-14 xl:px-[76px]"
 const redButton = "inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-cardinal px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#97182a]"
 
+const eventDetailTags = new Set(["b", "strong", "i", "em", "br", "p", "ul", "ol", "li", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "colgroup", "col"])
+const eventDetailAttributes = new Set(["colspan", "rowspan", "scope"])
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!)
+
+function sanitizeEventDetails(value: string) {
+  if (!/<[a-z][\s\S]*>/i.test(value)) return ""
+  const parsed = new DOMParser().parseFromString(value, "text/html")
+  const serialize = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) return escapeHtml(node.textContent ?? "")
+    if (node.nodeType !== Node.ELEMENT_NODE) return ""
+    const element = node as HTMLElement
+    const tag = element.tagName.toLowerCase()
+    const children = Array.from(element.childNodes).map(serialize).join("")
+    if (!eventDetailTags.has(tag)) return children
+    const attributes = Array.from(element.attributes)
+      .filter(attribute => eventDetailAttributes.has(attribute.name.toLowerCase()))
+      .map(attribute => ` ${attribute.name.toLowerCase()}="${escapeHtml(attribute.value)}"`)
+      .join("")
+    if (tag === "br" || tag === "col") return `<${tag}${attributes}>`
+    return `<${tag}${attributes}>${children}</${tag}>`
+  }
+  return Array.from(parsed.body.childNodes).map(serialize).join("")
+}
+
+function EventDetails({ details }: { details?: string }) {
+  if (!details) return null
+  const html = sanitizeEventDetails(details)
+  return html
+    ? <div className="event-details mt-2 text-sm leading-relaxed text-muted" dangerouslySetInnerHTML={{ __html: html }} />
+    : <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{details}</p>
+}
+
 function Brand({ inverted = false }: { inverted?: boolean }) {
   const [missing, setMissing] = useState(false)
   return <Link to="/" className="inline-flex min-h-12 shrink-0 items-center gap-3" aria-label="BSA UofL home">
@@ -429,7 +461,7 @@ function CalendarEventCard({ event }: { event: CalendarEvent }) {
     <div className="min-w-0 p-4 sm:p-5">
       <p className="flex items-start gap-2 text-sm font-bold text-cardinal"><Icon name="calendar" size={17} /><time dateTime={`${event.year}-${String(event.month + 1).padStart(2, "0")}-${String(event.day).padStart(2, "0")}`}>{label}{event.time && ` · ${event.time}`}</time></p>
       <h4 className="mt-2 font-display text-2xl leading-tight font-semibold text-heritage">{event.title}</h4>
-      <p className="mt-2 text-sm leading-relaxed text-muted">{event.details}</p>
+      <EventDetails details={event.details} />
       {event.venue && <p className="mt-2 text-sm text-muted">{event.venue}</p>}
       {(event.contact || event.contactEmail) && <div className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted"><strong className="text-heritage">Contact:</strong>{" "}
         {event.contactEmail ? <a className="inline-flex min-h-11 items-center font-bold text-heritage underline" href={`mailto:${event.contactEmail}`}>{event.contact || event.contactEmail}</a> : <>{event.contact}{event.preview && <span className="block">Contact details not confirmed</span>}</>}
