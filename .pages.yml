@@ -55,7 +55,7 @@ content:
         options: { format: yyyy-MM-dd }
       - { name: details, label: Short recap, type: text }
       - name: photos
-        label: Photos (the first is the carousel cover)
+        label: Event photos (newest first)
         type: object
         list:
           min: 1

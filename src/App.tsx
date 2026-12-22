@@ -44,15 +44,6 @@ const mainLinks = [
   { id: "connect", label: "Connect", title: "Connect with us", description: "Find BSA UofL’s social channels.", icon: "mail" },
 ] as const
 
-// Preview content until the association supplies the five latest event photos and titles.
-const eventSlides = [
-  { title: "Pohela Boishakh 2025", image: "events/pohela-boishakh.webp", alt: "Illustrative Bengali New Year celebration with red-and-white outfits and festive garlands." },
-  { title: "Cultural Night", image: "events/cultural-night.webp", alt: "Illustrative stage performance with dancers in green and red saris." },
-  { title: "Eid Dinner", image: "events/eid-dinner.webp", alt: "Illustrative gathering of friends sharing a meal under warm lantern light." },
-  { title: "Community Picnic", image: "events/community-picnic.webp", alt: "Illustrative outdoor meal at a picnic table in a leafy park." },
-  { title: "Student Welcome", image: "campus-community.webp", alt: "Illustrative group of students holding the Bangladesh flag on campus." },
-]
-
 const paths = {
   arrow: <><path d="M4 12h15M13 6l6 6-6 6" /></>,
   upRight: <path d="M6 18 18 6M8 6h10v10" />,
@@ -540,13 +531,9 @@ function EventCarousel() {
   const [hovered, setHovered] = useState(false)
   const [failed, setFailed] = useState<string[]>([])
   const [announcement, setAnnouncement] = useState("")
-  const [slides] = useState(() => {
-    const photos = publishedPastEvents().slice(0, 5).flatMap(event => {
-      const cover = event.photos.find(photo => photo.image)
-      return cover ? [{ title: event.title, image: cover.image, alt: cover.alt, date: event.date, preview: false }] : []
-    })
-    return photos.length ? photos : eventSlides.map(slide => ({ ...slide, preview: true, date: "" }))
-  })
+  const slides = publishedPastEvents().flatMap(event =>
+    event.photos.filter(photo => photo.image).map(photo => ({ title: event.title, image: photo.image, alt: photo.alt, date: event.date })),
+  ).slice(0, 5)
   const count = slides.length
 
   useEffect(() => {
@@ -599,6 +586,10 @@ function EventCarousel() {
         <p className="text-sm font-semibold">Image unavailable</p>
       </div> : <img className="absolute inset-0 size-full object-cover object-center" src={asset(slide.image)} alt={slide.alt} fetchPriority={slideIndex === 0 ? "high" : "low"} onError={() => setFailed(current => [...current, slide.image])} />}
     </div>)}
+    {count === 0 && <div className="absolute inset-0 grid place-content-center gap-3 bg-[#286553] px-6 text-center text-white">
+      <Icon name="calendar" size={48} />
+      <p className="font-display text-2xl font-semibold">Event photos coming soon</p>
+    </div>}
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-linear-to-t from-[#051e17] via-[#051e17]/75 to-transparent" />
     <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-md bg-[#073d30] px-3 py-2 text-sm font-bold text-white sm:top-6 sm:left-6">
       <span aria-hidden="true" className="size-2 rounded-full bg-[#ff8490]" /> Event gallery
@@ -606,9 +597,9 @@ function EventCarousel() {
     {count > 1 && <button type="button" className={`${control} absolute top-4 right-4 sm:top-6 sm:right-6`} aria-label={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(value => !value)}>
       <Icon name={playing ? "pause" : "play"} />
     </button>}
-    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 sm:gap-4 sm:p-6">
+    {count > 0 && <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 sm:gap-4 sm:p-6">
       <div className="min-w-0">
-        <p className="text-sm leading-snug font-bold text-[#f6d6aa]">{slides[index].preview ? "Illustrative preview" : contentDate(slides[index].date)}</p>
+        <p className="text-sm leading-snug font-bold text-[#f6d6aa]">{contentDate(slides[index].date)}</p>
         <p className="mt-1 font-display text-[clamp(1.3rem,3.2vw,2.8rem)] leading-[1.08] font-semibold tracking-[-.04em] text-[#fff9ee]">{slides[index].title}</p>
       </div>
       {count > 1 && <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" onFocus={() => setPlaying(false)}>
@@ -616,7 +607,7 @@ function EventCarousel() {
         <button type="button" className={control} aria-label="Previous event" onClick={() => navigate(-1)}><Icon name="previous" /></button>
         <button type="button" className={control} aria-label="Next event" onClick={() => navigate(1)}><Icon name="next" /></button>
       </div>}
-    </div>
+    </div>}
     <p role="status" className="sr-only">{announcement}</p>
   </section>
 }
