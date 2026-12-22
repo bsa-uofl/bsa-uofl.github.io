@@ -1,3 +1,10 @@
 {
-  "importFile": "/calendar-imports/bsa-uofl-events-bsa-louisville-gmail-com.ics"
+  "importFile": "/calendar-imports/bsa-uofl-events-bsa-louisville-gmail-com.ics",
+  "events": [
+    {
+      "title": "Puja Potluck",
+      "date": "2026-11-07",
+      "poster": "/instappa-post-dfd2httbr4b.jpg"
+    }
+  ]
 }
