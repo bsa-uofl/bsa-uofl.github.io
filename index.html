@@ -1,89 +1,17 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="BSA UofL alumni and current student directory."
-    />
-    <title>BSA UofL | Alumni & Student Profiles</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="styles.css?v=20260805-2" />
+    <!-- figma:head-start -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Meet the current students and alumni of the Bangladeshi Student Association at the University of Louisville." />
+    <title>BSA UofL | Bangladeshi Student Association</title>
+    <!-- figma:head-end -->
   </head>
   <body>
-    <header class="hero">
-      <nav class="nav" aria-label="Main navigation">
-        <a class="brand" href="#top" aria-label="BSA UofL home">BSA UofL</a>
-        <div class="nav-links">
-          <a href="#students">Current Students</a>
-          <a href="#alumni">Alumni</a>
-          <a href="#about">About</a>
-        </div>
-      </nav>
-
-      <section id="top" class="hero-content">
-        <p class="eyebrow">Bangladeshi Student Association at University of Louisville</p>
-        <h1>Alumni & Current Student Profiles</h1>
-        <p class="hero-copy">
-          A living directory for the BSA UofL community.
-        </p>
-        <div class="hero-actions">
-          <a class="button primary" href="#students">Meet current students</a>
-          <a class="button secondary" href="#alumni">Explore alumni</a>
-        </div>
-      </section>
-    </header>
-
-    <main>
-      <section class="directory-controls" aria-label="Directory search and filters">
-        <div>
-          <p class="eyebrow">Directory</p>
-          <h2>Find members by name</h2>
-        </div>
-        <label class="search-label" for="profile-search">
-          <!-- <span>Search profiles</span> -->
-          <input id="profile-search" type="search" placeholder="Search people..." />
-        </label>
-      </section>
-
-      <section id="students" class="profile-section">
-        <div class="section-heading">
-          <p class="eyebrow">Current Students</p>
-          <h2>Students shaping the BSA UofL community today</h2>
-        </div>
-        <div class="profile-grid" id="student-profiles"></div>
-      </section>
-
-      <section id="alumni" class="profile-section alternate">
-        <div class="section-heading">
-          <p class="eyebrow">Alumni</p>
-          <h2>Graduates carrying the Cardinal spirit forward</h2>
-        </div>
-        <div class="profile-grid" id="alumni-profiles"></div>
-      </section>
-
-      <section id="about" class="about-card">
-        <p class="eyebrow">About BSA UofL</p>
-        <!-- <h2>Built for easy updates</h2> -->
-        <p>
-            The Bangladesh Student Association at the University of Louisville (BSA UofL) is a student-led organization dedicated to celebrating Bangladeshi culture, building community, and supporting Bangladeshi students at UofL. Through cultural programs, social events, and academic and professional networking, we create opportunities for students to connect, share their heritage, and engage with the wider university community. We welcome everyone interested in learning about Bangladesh and becoming part of our diverse and inclusive community.
-
-        </p>
-      </section>
-    </main>
-
-    <footer>
-      <p>&copy; <span id="year"></span> BSA UofL. Built for bsauofl.github.io.</p>
-    </footer>
-
-    <script src="data/current-students/profiles.js?v=20260805-2"></script>
-    <script src="data/alumni/profiles.js?v=20260805-2"></script>
-    <script src="script.js?v=20260805-2"></script>
+    <!-- figma:body-start -->
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <!-- figma:body-end -->
   </body>
 </html>
