@@ -1,0 +1,206 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:BSA UofL Events
+X-WR-TIMEZONE:America/New_York
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261121
+DTEND;VALUE=DATE:20261122
+DTSTAMP:20261222T200105Z
+UID:44vshn5cep90fchp63ivkh0mto@google.com
+CREATED:20261005T190329Z
+DESCRIPTION:<b>Point of Contact:<br></b><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Samir  Kumar Sarker Rony</td> </tr> <tr>  <td>Nusrat Jah
+ an Sima</td> </tr> <tr>  <td>Moajjem Hossain Chowdhury</td> </tr> <tr>  <td
+ >Shakil Ahmed </td> </tr> <tr>  <td>Udit Kumar</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190329Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Pitha Utsob
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+DTSTAMP:20261222T200105Z
+UID:1laa1nqdu6939e4dmfvlm6pblb@google.com
+CREATED:20261005T190524Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Sadman  Shakib</td> </tr> <tr>  <td>Belayet Hasan Limon<
+ /td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Zafor Iqb
+ al</td> </tr> <tr>  <td>Md. Mahmudur Rahman</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190524Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Iftar Mahfil
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261107
+DTEND;VALUE=DATE:20261108
+DTSTAMP:20261222T200105Z
+UID:2mpkbeg4s5m87keugqjaajn3d6@google.com
+CREATED:20261005T190233Z
+DESCRIPTION:<b>Point of Contact:<br></b><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Arnob  Dey</td> </tr> <tr>  <td>Shadmin Chowdhury</td> <
+ /tr> <tr>  <td>Moajjem Hossain Chowdhury</td> </tr> <tr>  <td>Md. Mahmudur 
+ Rahman</td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Be
+ layet Hasan Limon</td> </tr> <tr>  <td>Sadman Shakib</td> </tr></tbody></ta
+ ble>
+LAST-MODIFIED:20261005T190233Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Hemanta Sandhya
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20261101
+DTEND;VALUE=DATE:20261102
+DTSTAMP:20261222T200105Z
+UID:3ql7gdnjf7t9uf6evbtir9d3dc@google.com
+CREATED:20261005T190302Z
+DESCRIPTION:<b>Point of Contact:<br></b><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Udit  Kumar</td> </tr> <tr>  <td>Sadman Shakib</td> </tr
+ > <tr>  <td>Shakil Ahmed </td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td>
+  </tr></tbody></table>
+LAST-MODIFIED:20261005T190302Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Puja Potluck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270411
+DTEND;VALUE=DATE:20270412
+DTSTAMP:20261222T200105Z
+UID:3jkue3tn2au2lvd8nk996ljuli@google.com
+CREATED:20261005T190633Z
+DESCRIPTION:<b>Point of Contact:<br></b><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Belayet  Hasan Limon</td> </tr> <tr>  <td>Nusrat Jahan S
+ ima</td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Shadm
+ in Chowdhury</td> </tr> <tr>  <td>Md. Mahmudur Rahman</td> </tr> <tr>  <td>
+ Moajjem Hossain Chowdhury</td> </tr> <tr>  <td>Sadman Shakib</td> </tr> <tr
+ >  <td>Udit Kumar</td> </tr> <tr>  <td>Zafor Iqbal</td> </tr> <tr>  <td>Sha
+ kil Ahmed </td> </tr> <tr>  <td>Arnob Dey</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190633Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Pohela Boishakh
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261222T200105Z
+UID:3qv79in3h984iqvshqqttroe95@google.com
+CREATED:20261005T190401Z
+DESCRIPTION:<b>Point of Contact:<br></b><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Shadmin  Chowdhury</td> </tr> <tr>  <td>Moajjem Hossain 
+ Chowdhury</td> </tr> <tr>  <td>Arnob Dey</td> </tr> <tr>  <td>Samir Kumar S
+ arker Rony</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190401Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Meet and Greet with Alumni
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+DTSTAMP:20261222T200105Z
+UID:6ci6vhdurrra3r339tksd9ept1@google.com
+CREATED:20261005T190549Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Nusrat  Jahan Sima</td> </tr> <tr>  <td>Moajjem Hossain 
+ Chowdhury</td> </tr> <tr>  <td>Shakil Ahmed </td> </tr> <tr>  <td>Shadmin C
+ howdhury</td> </tr> <tr>  <td>Udit Kumar</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190606Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Eid Al Fitr Potluck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270724
+DTEND;VALUE=DATE:20270725
+DTSTAMP:20261222T200105Z
+UID:7hlmcmkv5q7o1sr81sea3au0n2@google.com
+CREATED:20261005T190722Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Arnob  Dey</td> </tr> <tr>  <td>Udit Kumar</td> </tr> <t
+ r>  <td>Moajjem Hossain Chowdhury</td> </tr> <tr>  <td>Shadmin Chowdhury</t
+ d> </tr></tbody></table>
+LAST-MODIFIED:20261005T190722Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Annual General Meeting
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+DTSTAMP:20261222T200105Z
+UID:0tf7e0a2qsvapm10iult5orssf@google.com
+CREATED:20261005T190453Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Zafor  Iqbal</td> </tr> <tr>  <td>Arnob Dey</td> </tr> <
+ tr>  <td>Shadmin Chowdhury</td> </tr> <tr>  <td>Nusrat Jahan Sima</td> </tr
+ ></tbody></table>
+LAST-MODIFIED:20261005T190453Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:International Mother Language Day
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270530
+DTSTAMP:20261222T200105Z
+UID:76b641q5qifi2ndoifosbo8a1p@google.com
+CREATED:20261005T190659Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Md.  Mahmudur Rahman</td> </tr> <tr>  <td>Shakil Ahmed <
+ /td> </tr> <tr>  <td>Sadman Shakib</td> </tr> <tr>  <td>Nusrat Jahan Sima</
+ td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190659Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Eid Al Adha
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+DTSTAMP:20261222T200105Z
+UID:7g5rn23mc6f619j4o60bvjft13@google.com
+CREATED:20261005T190426Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Shakil  Ahmed </td> </tr> <tr>  <td>Md. Mahmudur Rahman<
+ /td> </tr> <tr>  <td>Sadman Shakib</td> </tr> <tr>  <td>Moajjem Hossain Cho
+ wdhury</td> </tr> <tr>  <td>Udit Kumar</td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190426Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Annual Sports
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270815
+DTEND;VALUE=DATE:20270816
+DTSTAMP:20261222T200105Z
+UID:48sdialvhs8al4btnvu0e58eiu@google.com
+CREATED:20261005T190744Z
+DESCRIPTION:<b>Point of Contact:</b><br><table> <colgroup><col /> </colgrou
+ p><tbody><tr>  <td>Zafor  Iqbal</td> </tr> <tr>  <td>Md. Mahmudur Rahman</t
+ d> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Moajjem Hos
+ sain Chowdhury</td> </tr> <tr>  <td>Belayet Hasan Limon</td> </tr> <tr>  <t
+ d>Udit Kumar</td> </tr> <tr>  <td>Shakil Ahmed </td> </tr></tbody></table>
+LAST-MODIFIED:20261005T190744Z
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Annual BBQ
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
