@@ -83,10 +83,17 @@ content:
       - { name: linkLabel, label: Link button text, type: string }
   - name: people
     label: Students and alumni
-    type: file
-    path: content/people.json
-    list: true
+    type: collection
+    path: content/people
+    filename: '{primary}.json'
+    view:
+      primary: name
+      fields: [name, group, program, year]
+      sort: [name, group, year]
+      search: [name, program, email]
+      default: { sort: name, order: asc }
     fields:
+      - { name: id, type: uuid, hidden: true }
       - { name: name, label: Full name, type: string, required: true }
       - name: group
         label: Directory category

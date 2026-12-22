@@ -4,12 +4,12 @@ import { createHashRouter, Link, NavLink, Outlet, RouterProvider, useLocation, u
 import { calendarEvents } from "virtual:bsa-calendar"
 import { exampleSchedule, socialChannels } from "./community-content"
 import type { CalendarEvent, NewsPost, PastEvent } from "./community-content"
-import directoryContent from "../content/people.json"
 import newsContent from "../content/news.json"
 import pastEventContent from "../content/past-events.json"
 
 type Group = "all" | "current" | "alumni"
 type Profile = {
+  id: string
   name: string
   group: Exclude<Group, "all">
   program: string
@@ -20,7 +20,7 @@ type Profile = {
   bio?: string
 }
 
-const profiles = directoryContent as Profile[]
+const profiles = Object.values(import.meta.glob("../content/people/*.json", { eager: true, import: "default" })) as Profile[]
 const posts = (newsContent as NewsPost[]).slice().sort((a, b) => b.date.localeCompare(a.date))
 const pastEvents = (pastEventContent as PastEvent[]).slice().sort((a, b) => b.date.localeCompare(a.date))
 const publishedPastEvents = () => {
@@ -294,7 +294,7 @@ function Directory() {
         </div>
         <p className="mt-4 mb-4 text-sm font-semibold text-muted" role="status">{results.length} {results.length === 1 ? "member" : "members"}</p>
         {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {results.map(profile => <ProfileCard key={profile.name} profile={profile} />)}
+          {results.map(profile => <ProfileCard key={profile.id} profile={profile} />)}
         </div> : <div className="rounded-xl border border-line bg-white p-8 text-center">
           <h3 className="font-display text-2xl font-semibold text-heritage">No members found</h3>
           <p className="mt-2 text-sm text-muted">Try another name or program, or reset the filters.</p>
