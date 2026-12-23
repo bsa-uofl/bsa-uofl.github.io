@@ -20,8 +20,12 @@ For manual events, enter a start time when confirmed. Select **Confirmed all-day
 
 ### News and directory
 
-Use **News** to edit posts and their publication dates, images, and external links. Use **Students and alumni** to add or update directory profiles. Set **Directory category** to Current student or Alumni; add a graduation year for alumni when known. The website lists current students first in All members and lists alumni by most recent graduation year.
+Use **News** to create or edit one post at a time. The list can be searched by headline, subheading, story, or date and is sorted newest first. Each post is a separate file under `content/news`, so the editor stays manageable as the archive grows. Upload the **Website photo** in the News photos folder, enter the publication date and story, and save. The public News page shows six posts at a time, newest first.
+
+For social planning, optionally add a **Suggested social caption** and **Suggested social image**. These fields do not post to social media or change the website's sharing card. Open [News preview](https://bsa-uofl.github.io/#/news/preview) to select a saved post and switch between website, Instagram, Facebook, and shared-link mockups. To inspect an unsaved draft, enter its details in **Draft fields** and choose **Preview draft**. The draft stays in that browser tab and is never published by the preview page. Shared links currently use one sitewide card for all pages.
+
+Use **Students and alumni** to add or update directory profiles. Set **Directory category** to Current student or Alumni; add a graduation year for alumni when known. The website lists current students first in All members and lists alumni by most recent graduation year.
 
 ## Local checks
 
-Run `pnpm install --frozen-lockfile` and `pnpm verify`. The verification command runs calendar tests, TypeScript checks, and the production build. The generated `dist/calendar.ics`, `dist/index.html`, `dist/favicon-bsa.png`, and `dist/share-card.png` can be inspected before publishing. Run `pnpm dev` for local UI review.
+Run `pnpm install --frozen-lockfile` and `pnpm verify`. The verification command runs calendar and news content tests, TypeScript checks, and the production build. The generated `dist/calendar.ics`, `dist/index.html`, `dist/favicon-bsa.png`, and `dist/share-card.png` can be inspected before publishing. Run `pnpm dev` for local UI review.

@@ -16,6 +16,12 @@ media:
     input: content/imports
     output: /calendar-imports
     rename: safe
+  - name: news_images
+    label: News photos
+    input: public/news
+    output: /news
+    categories: [image]
+    rename: safe
 
 content:
   - name: calendar
@@ -74,11 +80,21 @@ content:
       - { name: allowDuplicate, label: Confirm this is a separate event with the same name, type: boolean }
   - name: news
     label: News
-    type: file
-    path: content/news.json
-    list: true
+    type: collection
+    path: content/news
+    filename: '{date}-{primary}.json'
+    subfolders: false
+    large: true
+    create: { label: Add news post }
+    view:
+      primary: title
+      fields: [title, date, subtitle, image]
+      sort: [date, title]
+      search: [title, subtitle, summary, date]
+      default: { sort: date, order: desc }
     fields:
-      - { name: title, label: Headline, type: string, required: true }
+      - { name: id, type: uuid, hidden: true }
+      - { name: title, label: Headline, type: string, required: true, description: 'The website uses this headline. For optional website and social mockups, open [News preview](https://bsa-uofl.github.io/#/news/preview). You can also enter draft details there manually.' }
       - { name: subtitle, label: Subheading, type: string }
       - name: date
         label: Publication date
@@ -86,10 +102,12 @@ content:
         required: true
         options: { format: yyyy-MM-dd }
       - { name: summary, label: Story or summary, type: text, required: true }
-      - { name: image, label: Photo, type: image, options: { media: images } }
+      - { name: image, label: Website photo, type: image, options: { media: news_images }, description: Shown on the website News card. The media picker shows a thumbnail before saving. }
       - { name: imageAlt, label: Describe the photo for screen readers, type: string }
       - { name: link, label: Original post or article URL, type: string }
       - { name: linkLabel, label: Link button text, type: string }
+      - { name: socialCaption, label: Suggested social caption, type: text, description: Optional text to prepare a social media post. Saving does not post to social media. }
+      - { name: socialImage, label: Suggested social image, type: image, options: { media: news_images }, description: Optional social media image. The media picker shows a thumbnail. Leave empty to use the website photo when preparing a post. }
   - name: people
     label: Students and alumni
     type: collection

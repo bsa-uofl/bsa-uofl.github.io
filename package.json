@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "sync:events": "node scripts/sync-events.mjs",
-    "verify": "node --test scripts/calendar.test.mjs && tsc --noEmit && pnpm build",
+    "verify": "node --test scripts/calendar.test.mjs scripts/news.test.mjs && tsc --noEmit && pnpm build",
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt"

@@ -26,6 +26,7 @@ export const socialChannels: SocialChannel[] = [
 ]
 
 export type NewsPost = {
+  id?: string
   title: string
   subtitle?: string
   date: string
@@ -34,6 +35,8 @@ export type NewsPost = {
   link?: string
   linkLabel?: string
   summary: string
+  socialCaption?: string
+  socialImage?: string
 }
 
 export type PastEvent = {

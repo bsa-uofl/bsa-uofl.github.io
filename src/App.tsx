@@ -5,7 +5,6 @@ import { calendarEvents } from "virtual:bsa-calendar"
 import { socialChannels } from "./community-content"
 import type { CalendarEvent, NewsPost, PastEvent } from "./community-content"
 import { eventDate, louisvilleToday, nextEventAfterMonth, upcomingEvents } from "./event-schedule.mjs"
-import newsContent from "../content/news.json"
 
 type Group = "all" | "current" | "alumni"
 type Profile = {
@@ -21,7 +20,8 @@ type Profile = {
 }
 
 const profiles = Object.values(import.meta.glob("../content/people/*.json", { eager: true, import: "default" })) as Profile[]
-const posts = (newsContent as NewsPost[]).slice().sort((a, b) => b.date.localeCompare(a.date))
+const posts = (Object.values(import.meta.glob("../content/news/*.json", { eager: true, import: "default" })) as NewsPost[])
+  .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
 type EventRecord = { title: string; date: string; status?: string; hideFromSite?: boolean; recap?: string; photos?: PastEvent["photos"] }
 const pastEvents = (Object.values(import.meta.glob("../content/events/*.json", { eager: true, import: "default" })) as EventRecord[])
   .map(event => ({ title: event.title, date: event.date, status: event.status, hideFromSite: event.hideFromSite, details: event.recap, photos: event.photos ?? [] }))
@@ -176,7 +176,7 @@ function SiteLayout() {
   const menuButton = useRef<HTMLButtonElement>(null)
   const priorPath = useRef(pathname)
   const isHome = pathname === "/"
-  const currentPage = mainLinks.find(link => `/${link.id}` === pathname)
+  const currentPage = pathname === "/news/preview" ? { label: "News preview", title: "News preview" } : mainLinks.find(link => `/${link.id}` === pathname)
 
   useEffect(() => {
     document.title = isHome ? "BSA UofL | Bangladeshi Student Association" : `${currentPage?.title ?? "Page not found"} | BSA UofL`
@@ -596,11 +596,38 @@ function GalleryPhoto({ photo }: { photo: PastEvent["photos"][number] }) {
 }
 
 function News() {
+  const [params, setParams] = useSearchParams()
+  const pageSize = 6
+  const pageCount = Math.max(1, Math.ceil(posts.length / pageSize))
+  const requestedPage = Number(params.get("page") ?? 1)
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, pageCount) : 1
+  const pagePosts = posts.slice((page - 1) * pageSize, page * pageSize)
+  const pageNumbers = Array.from({ length: pageCount }, (_, index) => index + 1)
+    .filter(number => pageCount <= 7 || number === 1 || number === pageCount || Math.abs(number - page) <= 1)
+
+  function changePage(nextPage: number) {
+    setParams(nextPage === 1 ? new URLSearchParams() : new URLSearchParams({ page: String(nextPage) }))
+    window.requestAnimationFrame(() => document.getElementById("news-title")?.scrollIntoView({ block: "start" }))
+  }
+
   return <section id="news" aria-labelledby="news-title" className={`${shell} scroll-mt-4 py-13 sm:py-16`}>
     <h1 id="news-title" className={heading}>News</h1>
-    {posts.length ? posts.map(post => <NewsCard key={`${post.date}-${post.title}`} post={post} />) : <p className="mt-4 text-muted">No news has been published yet.</p>}
+    {posts.length ? <>
+      <p className="mt-3 text-sm text-muted">Showing {(page - 1) * pageSize + 1}–{(page - 1) * pageSize + pagePosts.length} of {posts.length} posts</p>
+      {pagePosts.map(post => <NewsCard key={post.id ?? `${post.date}-${post.title}`} post={post} />)}
+      {pageCount > 1 && <nav aria-label="News pages" className="mt-8 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" disabled={page === 1} onClick={() => changePage(page - 1)} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-bold text-heritage disabled:opacity-45">Previous</button>
+        {pageNumbers.map((number, index) => <span key={number} className="inline-flex items-center gap-2">
+          {index > 0 && number > pageNumbers[index - 1] + 1 && <span aria-hidden="true" className="px-1 text-muted">…</span>}
+          <button type="button" aria-label={`Page ${number}`} aria-current={page === number ? "page" : undefined} onClick={() => changePage(number)} className={`min-h-11 min-w-11 rounded-md border px-2 text-sm font-bold ${page === number ? "border-heritage bg-heritage text-white" : "border-line bg-white text-heritage hover:bg-paper"}`}>{number}</button>
+        </span>)}
+        <button type="button" disabled={page === pageCount} onClick={() => changePage(page + 1)} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-bold text-heritage disabled:opacity-45">Next</button>
+      </nav>}
+    </> : <p className="mt-4 text-muted">No news has been published yet.</p>}
   </section>
 }
+
+const newsImageSrc = (value: string) => value.startsWith("blob:") ? value : asset(value)
 
 function NewsCard({ post }: { post: NewsPost }) {
   const [missing, setMissing] = useState(false)
@@ -609,7 +636,7 @@ function NewsCard({ post }: { post: NewsPost }) {
   return <article className="mt-7 grid overflow-hidden rounded-xl border border-line bg-white shadow-[0_3px_12px_#123a280a] sm:grid-cols-[minmax(185px,.8fr)_1.5fr] lg:grid-cols-[320px_1fr]">
     <div className="relative grid aspect-square max-h-[350px] w-full place-items-center overflow-hidden bg-heritage text-[#fff9ee] sm:max-h-none">
       {missing || !post.image ? <Icon name="news" size={52} /> :
-        <img src={asset(post.image)} alt={post.imageAlt ?? ""} width="640" height="640" className="absolute inset-0 size-full object-cover object-[center_36%]" onError={() => setMissing(true)} />}
+        <img src={newsImageSrc(post.image)} alt={post.imageAlt ?? ""} width="640" height="640" className="absolute inset-0 size-full object-cover object-[center_36%]" onError={() => setMissing(true)} />}
     </div>
     <div className="flex min-w-0 flex-col items-start justify-center p-5 sm:p-7 lg:p-9">
       <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted">
@@ -622,6 +649,74 @@ function NewsCard({ post }: { post: NewsPost }) {
       {link && <a href={link} target="_blank" rel="noreferrer" className={`${redButton} mt-5`}>{post.linkLabel || (instagram ? "View on Instagram" : "Read more")} <Icon name="upRight" size={16} /></a>}
     </div>
   </article>
+}
+
+type NewsPreviewView = "website" | "instagram" | "facebook" | "shared"
+
+function NewsPreview() {
+  const [params, setParams] = useSearchParams()
+  const [source, setSource] = useState<"saved" | "draft">("saved")
+  const [selected, setSelected] = useState(params.get("post") ?? posts[0]?.id ?? "")
+  const [draftFields, setDraftFields] = useState<NewsPost>({ title: "", date: "", summary: "" })
+  const [draft, setDraft] = useState<NewsPost | null>(null)
+  const [error, setError] = useState("")
+  const [view, setView] = useState<NewsPreviewView>("website")
+  const saved = posts.find(post => post.id === selected) ?? posts[0]
+  const post = source === "saved" ? saved : draft
+  const socialImage = post?.socialImage || post?.image
+  const socialCaption = post?.socialCaption || post?.summary
+
+  function previewDraft() {
+    if (!draftFields.title.trim()) { setError("The draft needs a headline."); setDraft(null); return }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draftFields.date) || Number.isNaN(Date.parse(`${draftFields.date}T00:00:00Z`))) { setError("The draft needs a publication date."); setDraft(null); return }
+    if (!draftFields.summary.trim()) { setError("The draft needs a story or summary."); setDraft(null); return }
+    setDraft({ ...draftFields })
+    setError("")
+  }
+
+  function updateDraft(name: keyof NewsPost, value: string) {
+    setDraftFields(current => ({ ...current, [name]: value }))
+  }
+
+  return <section className={`${shell} py-13 sm:py-16`} aria-labelledby="preview-title">
+    <Kicker>Editor tool</Kicker>
+    <h1 id="preview-title" className={heading}>News preview</h1>
+    <p className="mt-4 max-w-2xl text-muted">Check a saved news post or enter a draft manually. Draft details stay in this browser tab. Social previews are mockups for planning; this page does not publish anything.</p>
+    <div role="group" aria-label="Preview source" className="mt-6 inline-flex rounded-lg border border-line bg-[#efeee5] p-1">
+      {(["saved", "draft"] as const).map(option => <button key={option} type="button" aria-pressed={source === option} onClick={() => setSource(option)} className={`min-h-11 rounded-md px-4 text-sm font-bold ${source === option ? "bg-heritage text-white" : "text-heritage hover:bg-white"}`}>{option === "saved" ? "Saved post" : "Draft fields"}</button>)}
+    </div>
+    {source === "saved" ? <label className="mt-5 flex max-w-xl flex-col gap-2 text-sm font-bold text-heritage">Choose a saved post
+      <select value={saved?.id ?? ""} onChange={event => { setSelected(event.target.value); setParams(new URLSearchParams({ post: event.target.value })) }} className="min-h-11 rounded-md border border-line bg-white px-3 font-normal text-ink">
+        {posts.map(item => <option key={item.id ?? `${item.date}-${item.title}`} value={item.id ?? ""}>{item.date} · {item.title}</option>)}
+      </select>
+    </label> : <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
+      {([ ["title", "Headline"], ["date", "Publication date"], ["subtitle", "Subheading"], ["image", "Website photo path"], ["socialImage", "Social image path"], ["link", "Original post URL"] ] as const).map(([name, label]) => <label key={name} className="flex flex-col gap-1 text-sm font-bold text-heritage">{label}
+        <input type={name === "date" ? "date" : "text"} value={draftFields[name] ?? ""} onChange={event => updateDraft(name, event.target.value)} className="min-h-11 rounded-md border border-line bg-white px-3 font-normal text-ink" placeholder={name === "image" || name === "socialImage" ? "/news/photo.webp" : undefined} />
+      </label>)}
+      {([ ["summary", "Story or summary"], ["socialCaption", "Suggested social caption"] ] as const).map(([name, label]) => <label key={name} className="flex flex-col gap-1 text-sm font-bold text-heritage sm:col-span-2">{label}
+        <textarea value={draftFields[name] ?? ""} onChange={event => updateDraft(name, event.target.value)} rows={4} className="rounded-md border border-line bg-white p-3 font-normal text-ink" />
+      </label>)}
+      <button type="button" onClick={previewDraft} className={`${redButton} justify-self-start`}>Preview draft</button>
+      {error && <p role="alert" className="mt-2 text-sm font-bold text-cardinal">{error}</p>}
+    </div>}
+    {post && <>
+      <div role="group" aria-label="Preview format" className="mt-8 flex flex-wrap gap-2">
+        {([ ["website", "Website"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["shared", "Shared link"] ] as const).map(([option, label]) => <button key={option} type="button" aria-pressed={view === option} onClick={() => setView(option)} className={`min-h-11 rounded-md border px-4 text-sm font-bold ${view === option ? "border-heritage bg-heritage text-white" : "border-line bg-white text-heritage hover:bg-paper"}`}>{label}</button>)}
+      </div>
+      {view === "website" && <div className="max-w-5xl"><NewsCard key={`${source}-${post.id ?? post.title}-${post.image ?? ""}`} post={post} /></div>}
+      {(view === "instagram" || view === "facebook") && <article className={`mt-6 overflow-hidden rounded-xl border border-line bg-white ${view === "instagram" ? "max-w-[470px]" : "max-w-[620px]"}`}>
+        <div className="flex items-center gap-3 p-4"><span className="grid size-10 place-items-center rounded-full bg-heritage font-bold text-white">B</span><div><p className="font-bold text-heritage">BSA UofL</p><p className="text-xs text-muted">{view === "instagram" ? "Instagram post mockup" : "Facebook post mockup"}</p></div></div>
+        {view === "facebook" && <p className="px-4 pb-4 text-sm whitespace-pre-wrap text-ink">{socialCaption}</p>}
+        <div className="grid aspect-square place-items-center bg-heritage text-white">{socialImage ? <img src={newsImageSrc(socialImage)} alt={post.imageAlt || "Suggested social image"} className="size-full object-contain" /> : <Icon name="news" size={48} />}</div>
+        {view === "instagram" && <p className="p-4 text-sm whitespace-pre-wrap text-ink"><strong>BSA UofL</strong> {socialCaption}</p>}
+      </article>}
+      {view === "shared" && <div className="mt-6 max-w-[620px] overflow-hidden rounded-xl border border-line bg-white">
+        <img src={asset("share-card.png")} alt="BSA UofL website sharing card" className="aspect-[1200/630] w-full object-cover" />
+        <div className="p-4"><p className="text-xs text-muted">bsa-uofl.github.io</p><p className="mt-1 font-bold text-heritage">BSA UofL | Bangladeshi Student Association</p><p className="mt-2 text-sm text-muted">The website currently uses this sitewide image and description when a link is shared. News images and captions are separate editorial assets.</p></div>
+      </div>}
+    </>}
+    <Link to="/news" className="mt-8 inline-flex min-h-11 items-center text-sm font-bold text-heritage underline">Back to News</Link>
+  </section>
 }
 
 function SocialLinks() {
@@ -738,6 +833,7 @@ const router = createHashRouter([
       { path: "directory", Component: Directory },
       { path: "events", Component: EventsCalendar },
       { path: "news", Component: News },
+      { path: "news/preview", Component: NewsPreview },
       { path: "about", Component: About },
       { path: "connect", Component: SocialLinks },
       { path: "*", Component: NotFound },
