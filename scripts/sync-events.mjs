@@ -65,6 +65,7 @@ export function reconcile(records, incoming) {
       ...(event.occurrenceKey ? { occurrenceKey: event.occurrenceKey } : {}),
       title: event.title,
       date: event.date,
+      allDay: event.allDay,
       ...(event.startTime ? { startTime: event.startTime } : {}),
       ...(event.endDate ? { endDate: event.endDate } : {}),
       ...(event.endTime ? { endTime: event.endTime } : {}),

@@ -12,5 +12,6 @@
       "alt": "Puja Potluck 2026"
     }
   ],
-  "endDate": "2026-11-02"
+  "endDate": "2026-11-02",
+  "allDay": true
 }

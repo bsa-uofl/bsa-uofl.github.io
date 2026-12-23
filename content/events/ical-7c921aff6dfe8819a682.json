@@ -5,5 +5,6 @@
   "date": "2027-02-27",
   "details": "<b>Point of Contact:</b><br><table> <colgroup><col /> </colgroup><tbody><tr>  <td>Sadman  Shakib</td> </tr> <tr>  <td>Belayet Hasan Limon</td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Zafor Iqbal</td> </tr> <tr>  <td>Md. Mahmudur Rahman</td> </tr></tbody></table>",
   "status": "active",
-  "endDate": "2027-02-28"
+  "endDate": "2027-02-28",
+  "allDay": true
 }

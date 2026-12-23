@@ -52,6 +52,7 @@ content:
       - { name: icalUid, type: string, hidden: true }
       - { name: occurrenceKey, type: string, hidden: true }
       - { name: startTime, label: Start time (HH:mm), type: string }
+      - { name: allDay, label: Confirmed all-day event, type: boolean, description: Select only when the event is genuinely all day. Leave off when its time has not been announced. }
       - { name: endTime, label: End time (HH:mm), type: string }
       - { name: endDate, label: End date (exclusive for all-day events), type: date, options: { format: yyyy-MM-dd } }
       - { name: venue, label: Venue, type: string }

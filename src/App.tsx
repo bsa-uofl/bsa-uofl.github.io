@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { createHashRouter, Link, NavLink, Outlet, RouterProvider, useLocation, useSearchParams } from "react-router"
 import { calendarEvents } from "virtual:bsa-calendar"
-import { exampleSchedule, socialChannels } from "./community-content"
+import { socialChannels } from "./community-content"
 import type { CalendarEvent, NewsPost, PastEvent } from "./community-content"
+import { eventDate, louisvilleToday, nextEventAfterMonth, upcomingEvents } from "./event-schedule.mjs"
 import newsContent from "../content/news.json"
 
 type Group = "all" | "current" | "alumni"
@@ -75,6 +76,9 @@ function Icon({ name, size = 19 }: { name: keyof typeof paths; size?: number }) 
 }
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`
+const eventLink = (event: CalendarEvent) => `/events?event=${encodeURIComponent(event.id)}`
+const eventTime = (event: CalendarEvent) => event.allDay ? "All day" : event.time || "Time to be announced"
+const eventVenue = (event: CalendarEvent) => event.venue || "Venue to be announced"
 const shell = "mx-auto w-full max-w-[1440px] px-5 sm:px-9 lg:px-14 xl:px-[76px]"
 const redButton = "inline-flex min-h-12 items-center justify-center gap-3 rounded-md bg-cardinal px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#97182a]"
 
@@ -190,7 +194,7 @@ function SiteLayout() {
           <NavLink to="/" end className="flex min-h-11 items-center underline-offset-4 hover:text-heritage hover:underline aria-[current=page]:text-heritage aria-[current=page]:underline">Home</NavLink>
           {mainLinks.filter(link => link.id !== "directory").map(link => <NavLink key={link.id} className="flex min-h-11 items-center underline-offset-4 hover:text-heritage hover:underline aria-[current=page]:text-heritage aria-[current=page]:underline" to={`/${link.id}`}>{link.label}</NavLink>)}
         </nav>
-        <NavLink className={`${redButton} hidden md:inline-flex aria-[current=page]:underline`} to="/directory">Explore Directory <Icon name="arrow" size={17} /></NavLink>
+        <NavLink className={`${redButton} max-md:hidden md:inline-flex aria-[current=page]:underline`} to="/directory">Explore Directory <Icon name="arrow" size={17} /></NavLink>
         <button ref={menuButton} type="button" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)} className="grid size-11 place-items-center rounded-md border border-line text-heritage md:hidden"><Icon name={menuOpen ? "close" : "menu"} /></button>
       </div>
       <nav id="mobile-nav" aria-label="Mobile navigation" hidden={!menuOpen} className="border-t border-line px-5 py-3 font-bold text-heritage md:hidden" onKeyDown={event => {
@@ -223,6 +227,7 @@ function SiteLayout() {
 }
 
 function Home() {
+  const nextEvent = upcomingEvents(calendarEvents, louisvilleToday())[0]
   return <>
       <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-heritage text-white">
         <div className={`${shell} relative flex min-h-[510px] items-center max-md:min-h-0`}>
@@ -234,14 +239,27 @@ function Home() {
             <h1 id="hero-title" className="mt-5 font-display text-[clamp(3rem,5.25vw,5.55rem)] leading-[.98] font-semibold tracking-[-.06em] text-[#fff9ee]">Bangladeshi<br />roots. <br /><span className="font-medium text-[#f6d6aa] italic">Cardinal spirit.</span></h1>
             <p className="mt-6 max-w-[420px] text-base leading-relaxed text-[#eff6ef] lg:text-[17px]">Welcome to the Bangladeshi Student Association at UofL. Find fellow students and alumni, and stay connected to our community.</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link to="/directory?group=current" className={redButton}>Meet Current Students <Icon name="arrow" size={18} /></Link>
-              <Link to="/directory?group=alumni" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#a2bcb1] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#286553]">Explore Alumni <Icon name="arrow" size={16} /></Link>
+              <Link to="/events" className={redButton}>See upcoming events <Icon name="arrow" size={18} /></Link>
+              <Link to="/directory" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#a2bcb1] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#286553]">Meet our community <Icon name="arrow" size={16} /></Link>
             </div>
           </div>
         </div>
         <EventCarousel />
       </section>
       <Weave className="block h-6 w-full" />
+      <section aria-labelledby="next-up-title" className={`${shell} pt-9 sm:pt-11`}>
+        <div className="flex flex-wrap items-center justify-between gap-5 rounded-xl border border-line bg-white p-5 shadow-[0_3px_12px_#123a280a] sm:p-6">
+          <div>
+            <Kicker>Coming up</Kicker>
+            <h2 id="next-up-title" className="mt-2 font-display text-2xl font-semibold text-heritage sm:text-3xl">Next up</h2>
+            {nextEvent ? <>
+              <p className="mt-2 text-lg font-bold text-ink">{nextEvent.title}</p>
+              <p className="mt-1 text-sm text-muted">{contentDate(eventDate(nextEvent))} · {eventTime(nextEvent)} · {eventVenue(nextEvent)}</p>
+            </> : <p className="mt-2 text-sm text-muted">No upcoming events are listed yet. Check back soon.</p>}
+          </div>
+          {nextEvent && <Link to={eventLink(nextEvent)} className={redButton}>View event <Icon name="arrow" size={16} /></Link>}
+        </div>
+      </section>
       <section aria-labelledby="explore-title" className={`${shell} pt-10 pb-12 sm:pt-12 sm:pb-14`}>
         <h2 id="explore-title" className="font-display text-3xl leading-tight font-semibold tracking-[-.045em] text-heritage sm:text-4xl">Explore BSA UofL</h2>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -268,16 +286,19 @@ function Directory() {
   const query = params.get("q") ?? ""
   const search = query.trim().toLowerCase()
   const program = programs.includes(params.get("program") ?? "") ? params.get("program")! : ""
-  const year = group === "alumni" && graduationYears.includes(Number(params.get("year"))) ? params.get("year")! : ""
+  const selectedYear = params.get("year") ?? ""
+  const year = group === "current" ? "current" :
+    selectedYear === "current" && group === "all" ? "current" :
+      graduationYears.includes(Number(selectedYear)) ? selectedYear : ""
   const results = profiles.filter(profile =>
     (group === "all" || group === profile.group) &&
     (!program || profile.program === program) &&
-    (!year || profile.year === Number(year)) &&
+    (!year || (year === "current" ? profile.group === "current" : profile.group === "alumni" && profile.year === Number(year))) &&
     [profile.name, profile.program, profile.bio, profile.email, profile.year, profile.group === "current" ? "current student" : "alumni"].join(" ").toLowerCase().includes(search),
   ).sort((a, b) => {
     if (a.group !== b.group) return a.group === "current" ? -1 : 1
     if (a.group === "alumni" && b.group === "alumni") return (b.year ?? 0) - (a.year ?? 0) || a.name.localeCompare(b.name)
-    return 0
+    return a.name.localeCompare(b.name)
   })
   const pageCount = Math.max(1, Math.ceil(results.length / directoryPageSize))
   const requestedPage = Number(params.get("page") ?? 1)
@@ -290,7 +311,8 @@ function Directory() {
     const nextGroup = changes.group ?? group
     const nextQuery = changes.query ?? query
     const nextProgram = changes.program ?? program
-    const nextYear = nextGroup === "alumni" ? changes.year ?? year : ""
+    const requestedYear = changes.year ?? (nextGroup === group ? year : "")
+    const nextYear = nextGroup === "current" ? "" : nextGroup === "alumni" && requestedYear === "current" ? "" : requestedYear
     const nextPage = changes.page ?? 1
     const next = new URLSearchParams()
     if (nextGroup !== "all") next.set("group", nextGroup)
@@ -332,14 +354,15 @@ function Directory() {
               {programs.map(value => <option key={value} value={value}>{value}</option>)}
             </select>
           </label>
-          {group === "alumni" && <label className="flex min-w-[165px] flex-col gap-1 text-sm font-bold text-heritage">
+          <label className="flex min-w-[165px] flex-col gap-1 text-sm font-bold text-heritage">
             Graduation year
             <select value={year} onChange={event => updateFilters({ year: event.target.value })} className="min-h-11 rounded-md border border-line bg-white px-3 text-sm font-normal text-ink">
-              <option value="">All years</option>
-              {graduationYears.map(value => <option key={value} value={value}>{value}</option>)}
+              {group !== "current" && <option value="">All years</option>}
+              {group !== "alumni" && <option value="current">Current student</option>}
+              {group !== "current" && graduationYears.map(value => <option key={value} value={value}>{value}</option>)}
             </select>
-          </label>}
-          {(query || program || year) && <button type="button" onClick={() => updateFilters({ group: "all", query: "", program: "", year: "" })} className="min-h-11 text-sm font-bold text-heritage underline">Clear filters</button>}
+          </label>
+          {(query || program || (year && group !== "current")) && <button type="button" onClick={() => updateFilters({ group: "all", query: "", program: "", year: "" })} className="min-h-11 text-sm font-bold text-heritage underline">Clear filters</button>}
         </div>
         <p ref={resultsRef} tabIndex={-1} className="mt-4 mb-4 scroll-mt-5 text-sm font-semibold text-muted" role="status">{results.length ? `Showing ${(page - 1) * directoryPageSize + 1}–${(page - 1) * directoryPageSize + pageResults.length} of ${results.length} ${results.length === 1 ? "member" : "members"}` : "0 members found"}</p>
         {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
@@ -395,24 +418,41 @@ const calendarControl = "grid size-11 shrink-0 cursor-pointer place-items-center
 
 function EventsCalendar() {
   const [today] = useState(() => new Date())
-  const currentYear = today.getFullYear()
-  const [year, setYear] = useState(currentYear)
-  const [month, setMonth] = useState(today.getMonth())
-  const [day, setDay] = useState<number>()
-  const showExamples = calendarEvents.length === 0
-  const events = showExamples && year === currentYear
-    ? exampleSchedule(currentYear)
-    : calendarEvents.filter(event => event.year === year)
+  const [params, setParams] = useSearchParams()
+  const todayKey = louisvilleToday(today)
+  const currentYear = Number(todayKey.slice(0, 4))
+  const currentMonth = Number(todayKey.slice(5, 7)) - 1
+  const currentDay = Number(todayKey.slice(8, 10))
+  const selectedEvent = calendarEvents.find(event => event.id === params.get("event"))
+  const requestedYear = Number(params.get("year"))
+  const year = selectedEvent?.year ?? (Number.isInteger(requestedYear) && requestedYear >= 1900 && requestedYear <= 2100 ? requestedYear : currentYear)
+  const requestedMonth = Number(params.get("month"))
+  const month = selectedEvent?.month ?? (requestedMonth >= 1 && requestedMonth <= 12 ? requestedMonth - 1 : currentMonth)
+  const requestedDay = Number(params.get("day"))
+  const day = selectedEvent?.day ?? (requestedDay >= 1 && requestedDay <= new Date(year, month + 1, 0).getDate() ? requestedDay : undefined)
+  const events = calendarEvents.filter(event => event.year === year)
   const monthEvents = events.filter(event => event.month === month)
   const selectedEvents = day === undefined ? monthEvents : monthEvents.filter(event => event.day === day)
-  const nextMonth = events.find(event => event.month > month)?.month ?? events[0]?.month
+  const upcoming = upcomingEvents(calendarEvents, todayKey).slice(0, 3)
+  const nextEvent = nextEventAfterMonth(calendarEvents, year, month, todayKey)
   const monthStart = new Date(year, month, 1).getDay()
   const dayCount = new Date(year, month + 1, 0).getDate()
   const monthTitle = `${months[month]} ${year}`
 
-  function changeMonth(next: number) {
-    setMonth(next)
-    setDay(undefined)
+  useEffect(() => {
+    if (!selectedEvent) return
+    const frame = window.requestAnimationFrame(() => {
+      const card = document.getElementById(`event-${selectedEvent.id}`)
+      card?.focus({ preventScroll: true })
+      card?.scrollIntoView({ block: "center" })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [selectedEvent])
+
+  function navigateCalendar(nextYear: number, nextMonth: number, nextDay?: number) {
+    const next = new URLSearchParams({ year: String(nextYear), month: String(nextMonth + 1) })
+    if (nextDay !== undefined) next.set("day", String(nextDay))
+    setParams(next)
   }
 
   return <><section id="events" aria-labelledby="events-title" className="scroll-mt-4 border-y border-line bg-[#eeeee3]">
@@ -423,16 +463,27 @@ function EventsCalendar() {
           <h1 id="events-title" className={heading}>Events calendar</h1>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-line bg-paper p-1" role="group" aria-label="Calendar year">
-          <button type="button" className={calendarControl} aria-label="Previous year" onClick={() => { setYear(year - 1); setDay(undefined) }}><Icon name="previous" /></button>
+          <button type="button" className={calendarControl} aria-label="Previous year" onClick={() => navigateCalendar(year - 1, month)}><Icon name="previous" /></button>
           <span className="min-w-[56px] text-center font-bold text-heritage tabular-nums" aria-live="polite">{year}</span>
-          <button type="button" className={calendarControl} aria-label="Next year" onClick={() => { setYear(year + 1); setDay(undefined) }}><Icon name="next" /></button>
+          <button type="button" className={calendarControl} aria-label="Next year" onClick={() => navigateCalendar(year + 1, month)}><Icon name="next" /></button>
         </div>
       </div>
       <CalendarSharing />
+      <section aria-labelledby="upcoming-title" className="mt-6">
+        <h2 id="upcoming-title" className="font-display text-2xl font-semibold text-heritage">Upcoming events</h2>
+        {upcoming.length ? <ul className="mt-3 grid gap-3 md:grid-cols-3">{upcoming.map(event => <li key={event.id}>
+          <Link to={eventLink(event)} className="flex h-full min-h-40 flex-col rounded-xl border border-line bg-white p-4 transition-colors hover:border-heritage hover:bg-[#f7faf4]">
+            <time dateTime={eventDate(event)} className="text-sm font-bold text-cardinal">{contentDate(eventDate(event))}</time>
+            <span className="mt-2 font-display text-xl font-semibold text-heritage">{event.title}</span>
+            <span className="mt-2 text-sm text-muted">{eventTime(event)} · {eventVenue(event)}</span>
+            <span className="mt-auto pt-3 text-sm font-bold text-heritage underline">View event</span>
+          </Link>
+        </li>)}</ul> : <p className="mt-3 rounded-xl border border-line bg-white p-5 text-sm text-muted">No upcoming events are listed yet.</p>}
+      </section>
       <div className="mt-5 grid grid-cols-4 gap-1.5 rounded-xl border border-line bg-paper p-2 sm:grid-cols-6 lg:grid-cols-12" role="group" aria-label={`Months in ${year}`}>
         {months.map((name, index) => {
           const hasEvents = events.some(event => event.month === index)
-          return <button key={name} type="button" aria-label={`${name}${hasEvents ? ", has events" : ""}`} aria-pressed={month === index} onClick={() => changeMonth(index)} className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 text-sm font-bold ${month === index ? "bg-heritage text-white" : "text-heritage hover:bg-[#e5eee5]"}`}>
+          return <button key={name} type="button" aria-label={`${name}${hasEvents ? ", has events" : ""}`} aria-pressed={month === index} onClick={() => navigateCalendar(year, index)} className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 text-sm font-bold ${month === index ? "bg-heritage text-white" : "text-heritage hover:bg-[#e5eee5]"}`}>
             {name.slice(0, 3)}{hasEvents && <span aria-hidden="true" className={`size-1.5 rounded-full ${month === index ? "bg-[#f6d6aa]" : "bg-cardinal"}`} />}
           </button>
         })}
@@ -446,10 +497,10 @@ function EventsCalendar() {
               {weekdays.map((name, col) => {
                 const date = row * 7 + col - monthStart + 1
                 const dayEvents = monthEvents.filter(event => event.day === date)
-                const isToday = date === today.getDate() && year === currentYear && month === today.getMonth()
+                const isToday = date === currentDay && year === currentYear && month === currentMonth
                 return <td key={name} className="h-[50px] border-t border-line">
                   {date >= 1 && date <= dayCount && (dayEvents.length ? <button
-                    type="button" aria-label={`${months[month]} ${date}: ${dayEvents.map(event => event.title).join(", ")}`} aria-pressed={day === date} aria-current={isToday ? "date" : undefined} onClick={() => setDay(day === date ? undefined : date)}
+                    type="button" aria-label={`${months[month]} ${date}: ${dayEvents.map(event => event.title).join(", ")}`} aria-pressed={day === date} aria-current={isToday ? "date" : undefined} onClick={() => navigateCalendar(year, month, day === date ? undefined : date)}
                     className={`relative inline-grid size-11 cursor-pointer place-items-center rounded-md font-bold ${day === date ? "bg-heritage text-white" : "bg-[#e8f2eb] text-heritage hover:bg-[#d8eadf]"}`}
                   >{date}<span aria-hidden="true" className={`absolute bottom-1 size-1.5 rounded-full ${day === date ? "bg-[#f6d6aa]" : "bg-cardinal"}`} /></button> : <span aria-current={isToday ? "date" : undefined} className={`inline-grid size-10 place-items-center rounded-md ${isToday ? "border border-heritage font-bold text-heritage" : "text-muted"}`}>{date}</span>)}
                 </td>
@@ -460,13 +511,12 @@ function EventsCalendar() {
         <div className="min-w-0">
           <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
             <h3 className="font-display text-2xl font-semibold text-heritage" aria-live="polite">{day !== undefined ? `${months[month]} ${day}` : months[month]} events</h3>
-            {day !== undefined && <button type="button" onClick={() => setDay(undefined)} className="min-h-11 cursor-pointer text-sm font-bold text-heritage underline">Show all in {months[month]}</button>}
+            {day !== undefined && <button type="button" onClick={() => navigateCalendar(year, month)} className="min-h-11 cursor-pointer text-sm font-bold text-heritage underline">Show all in {months[month]}</button>}
           </div>
           {selectedEvents.length ? <div className="grid gap-4">{selectedEvents.map(event => <CalendarEventCard key={event.id} event={event} />)}</div> :
             <div className="rounded-xl border border-line bg-white p-6">
               <p className="font-bold text-heritage">No events listed for {monthTitle}.</p>
-              {nextMonth !== undefined ? <button type="button" className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-heritage underline" onClick={() => changeMonth(nextMonth)}>Browse {months[nextMonth]} events <Icon name="arrow" size={16} /></button> :
-                <button type="button" className="min-h-11 cursor-pointer text-sm font-bold text-heritage underline" onClick={() => { setYear(currentYear); changeMonth(today.getMonth()) }}>Return to {currentYear}</button>}
+              {nextEvent && <button type="button" className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-heritage underline" onClick={() => navigateCalendar(nextEvent.year, nextEvent.month)}>Browse {months[nextEvent.month]} {nextEvent.year} events <Icon name="arrow" size={16} /></button>}
             </div>}
         </div>
       </div>
@@ -489,20 +539,22 @@ function CalendarSharing() {
     }
   }
 
-  return <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-line bg-paper px-3 py-1">
+  return <><div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-line bg-paper px-3 py-1">
     <span className="inline-flex items-center gap-2 text-sm font-extrabold text-heritage"><Icon name="calendar" size={17} /> Share calendar</span>
     <button type="button" className="min-h-11 cursor-pointer text-sm font-bold text-heritage underline" onClick={copyLink}>Copy subscription link</button>
     <a className="inline-flex min-h-11 items-center text-sm font-bold text-heritage underline" href={feed} download="bsa-uofl-calendar.ics">Download .ics</a>
     {!!feedback && <p role="status" className="text-sm text-muted">{feedback}</p>}
     {showLink && <input aria-label="Calendar subscription link" readOnly value={feed} onFocus={event => event.currentTarget.select()} className="mb-2 min-h-11 w-full rounded border border-line bg-white px-2 text-sm" />}
   </div>
+  <a className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-heritage underline" href="https://calendar.google.com/calendar/embed?src=bsa.louisville%40gmail.com&ctz=America%2FNew_York" target="_blank" rel="noreferrer">Open in Google Calendar <Icon name="upRight" size={15} /></a>
+  </>
 }
 
 function CalendarEventCard({ event }: { event: CalendarEvent }) {
   const [missing, setMissing] = useState(false)
   const date = new Date(event.year, event.month, event.day)
   const label = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", weekday: "short" }).format(date)
-  return <article className={`grid overflow-hidden rounded-xl border border-line bg-white ${event.poster ? "sm:grid-cols-[minmax(145px,.8fr)_1fr]" : ""}`}>
+  return <article id={`event-${event.id}`} tabIndex={-1} className={`grid scroll-mt-5 overflow-hidden rounded-xl border border-line bg-white focus:outline-2 focus:outline-heritage ${event.poster ? "sm:grid-cols-[minmax(145px,.8fr)_1fr]" : ""}`}>
     {event.poster && <div className="relative isolate flex min-h-[180px] flex-col items-start justify-between gap-8 overflow-hidden bg-heritage p-4 text-white">
       {!missing && <img src={asset(event.poster)} alt={event.preview ? "" : `Poster for ${event.title}`} loading="lazy" className={`absolute inset-0 -z-10 size-full ${event.preview ? "object-cover brightness-[.54]" : "object-contain"}`} onError={() => setMissing(true)} />}
       {(event.preview || missing) && <>
@@ -511,10 +563,10 @@ function CalendarEventCard({ event }: { event: CalendarEvent }) {
       </>}
     </div>}
     <div className="min-w-0 p-4 sm:p-5">
-      <p className="flex items-start gap-2 text-sm font-bold text-cardinal"><Icon name="calendar" size={17} /><time dateTime={`${event.year}-${String(event.month + 1).padStart(2, "0")}-${String(event.day).padStart(2, "0")}`}>{label}{event.time && ` · ${event.time}`}</time></p>
+      <p className="flex items-start gap-2 text-sm font-bold text-cardinal"><Icon name="calendar" size={17} /><time dateTime={eventDate(event)}>{label}</time></p>
       <h4 className="mt-2 font-display text-2xl leading-tight font-semibold text-heritage">{event.title}</h4>
+      <p className="mt-2 text-sm text-muted">{eventTime(event)} · {eventVenue(event)}</p>
       <EventDetails details={event.details} />
-      {event.venue && <p className="mt-2 text-sm text-muted">{event.venue}</p>}
       {(event.contact || event.contactEmail) && <div className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-muted"><strong className="text-heritage">Contact:</strong>{" "}
         {event.contactEmail ? <a className="inline-flex min-h-11 items-center font-bold text-heritage underline" href={`mailto:${event.contactEmail}`}>{event.contact || event.contactEmail}</a> : <>{event.contact}{event.preview && <span className="block">Contact details not confirmed</span>}</>}
       </div>}
@@ -624,7 +676,7 @@ function EventCarousel() {
   return <section
     aria-label="BSA event gallery"
     aria-roledescription="carousel"
-    className="relative isolate aspect-[5/3] min-h-66 overflow-hidden bg-[#286553] md:absolute md:inset-y-0 md:right-0 md:left-[49%] md:aspect-auto"
+    className="relative isolate aspect-[5/3] min-w-0 min-h-66 overflow-hidden bg-[#286553] max-md:aspect-auto max-md:w-full md:absolute md:inset-y-0 md:right-0 md:left-[49%] md:aspect-auto"
     onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true) }}
     onPointerLeave={() => setHovered(false)}
     onKeyDown={event => {
@@ -645,13 +697,16 @@ function EventCarousel() {
       {failed.includes(slide.image) ? <div className="absolute inset-0 grid place-content-center gap-3 bg-[#286553] pb-10 text-center text-white">
         <svg aria-hidden="true" viewBox="0 0 120 72" className="mx-auto w-24 rounded-md"><path fill="#00543f" d="M0 0h120v72H0z" /><circle cx="54" cy="36" r="21" fill="#de273d" /></svg>
         <p className="text-sm font-semibold">Image unavailable</p>
-      </div> : <img className="absolute inset-0 size-full object-cover object-center" src={asset(slide.image)} alt={slide.alt} fetchPriority={slideIndex === 0 ? "high" : "low"} onError={() => setFailed(current => [...current, slide.image])} />}
+      </div> : <>
+        <img className="absolute inset-0 size-full scale-110 object-cover blur-2xl opacity-40" src={asset(slide.image)} alt="" aria-hidden="true" loading="lazy" />
+        <img className="absolute inset-0 size-full object-contain object-center" src={asset(slide.image)} alt={slide.alt} fetchPriority={slideIndex === 0 ? "high" : "low"} onError={() => setFailed(current => [...current, slide.image])} />
+      </>}
     </div>)}
     {count === 0 && <div className="absolute inset-0 grid place-content-center gap-3 bg-[#286553] px-6 text-center text-white">
       <Icon name="calendar" size={48} />
       <p className="font-display text-2xl font-semibold">Event photos coming soon</p>
     </div>}
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-linear-to-t from-[#051e17] via-[#051e17]/75 to-transparent" />
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-linear-to-t from-[#051e17] via-[#051e17]/75 to-transparent" />
     <span className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-md bg-[#073d30] px-3 py-2 text-sm font-bold text-white sm:top-6 sm:left-6">
       <span aria-hidden="true" className="size-2 rounded-full bg-[#ff8490]" /> Event gallery
     </span>
