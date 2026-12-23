@@ -12,5 +12,6 @@
       "alt": "Hemanta Sandhya 2026"
     }
   ],
-  "endDate": "2026-11-08"
+  "endDate": "2026-11-08",
+  "allDay": true
 }

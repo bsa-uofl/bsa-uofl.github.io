@@ -5,5 +5,6 @@
   "date": "2027-04-11",
   "details": "<b>Point of Contact:<br></b><table> <colgroup><col /> </colgroup><tbody><tr>  <td>Belayet  Hasan Limon</td> </tr> <tr>  <td>Nusrat Jahan Sima</td> </tr> <tr>  <td>Samir Kumar Sarker Rony</td> </tr> <tr>  <td>Shadmin Chowdhury</td> </tr> <tr>  <td>Md. Mahmudur Rahman</td> </tr> <tr>  <td>Moajjem Hossain Chowdhury</td> </tr> <tr>  <td>Sadman Shakib</td> </tr> <tr>  <td>Udit Kumar</td> </tr> <tr>  <td>Zafor Iqbal</td> </tr> <tr>  <td>Shakil Ahmed </td> </tr> <tr>  <td>Arnob Dey</td> </tr></tbody></table>",
   "status": "active",
-  "endDate": "2027-04-12"
+  "endDate": "2027-04-12",
+  "allDay": true
 }

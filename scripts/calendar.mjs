@@ -40,6 +40,7 @@ export function parseImport(text, now = new Date()) {
         occurrenceKey,
         title: instance.summary || original.summary || event.summary || "Calendar event",
         date: start.toISODate(),
+        allDay: instance.isFullDay,
         ...(instance.isFullDay ? {} : { startTime: start.toFormat("HH:mm") }),
         ...(end ? { endDate: end.toISODate() } : {}),
         ...(end && !instance.isFullDay ? { endTime: end.toFormat("HH:mm") } : {}),
@@ -91,18 +92,19 @@ export function makeCalendar(records, now = new Date()) {
   const published = records.filter(record => !record.hideFromSite && !["cancelled", "review", "superseded"].includes(record.status))
   const all = published.map(record => {
     const title = record.title?.trim()
-    const allDay = !record.startTime
-    const start = DateTime.fromISO(allDay ? record.date : `${record.date}T${record.startTime}`, { zone })
-    if (!title || !dateOnly.test(record.date) || !start.isValid || (!allDay && !clock.test(record.startTime))) {
+    const feedAllDay = !record.startTime
+    const displayAllDay = record.allDay === true || (record.allDay === undefined && record.source === "ical" && !!record.endDate && feedAllDay)
+    const start = DateTime.fromISO(feedAllDay ? record.date : `${record.date}T${record.startTime}`, { zone })
+    if (!title || !dateOnly.test(record.date) || !start.isValid || (!feedAllDay && !clock.test(record.startTime)) || (record.allDay && !feedAllDay)) {
       throw new Error(`Calendar: check the title, date, and start time for “${title || "untitled event"}”.`)
     }
     const end = record.endDate || record.endTime
-      ? DateTime.fromISO(allDay ? record.endDate : `${record.endDate || record.date}T${record.endTime}`, { zone })
+      ? DateTime.fromISO(feedAllDay ? record.endDate : `${record.endDate || record.date}T${record.endTime}`, { zone })
       : null
-    if (end && ((record.endDate && !dateOnly.test(record.endDate)) || (!allDay && !clock.test(record.endTime)) || !end.isValid || end <= start)) {
+    if (end && ((record.endDate && !dateOnly.test(record.endDate)) || (!feedAllDay && !clock.test(record.endTime)) || !end.isValid || end <= start)) {
       throw new Error(`Calendar: the end time for “${title}” must be after its start time on the same day.`)
     }
-    return { ...record, title, start, end, allDay }
+    return { ...record, title, start, end, feedAllDay, displayAllDay }
   }).sort((a, b) => a.start.toMillis() - b.start.toMillis() || a.title.localeCompare(b.title))
   const timestamp = stamp(DateTime.fromJSDate(now))
   const ics = [
@@ -110,8 +112,8 @@ export function makeCalendar(records, now = new Date()) {
     "CALSCALE:GREGORIAN", "X-WR-CALNAME:BSA UofL Events",
     ...all.flatMap(event => [
       "BEGIN:VEVENT", `UID:${event.id}@bsa-uofl`, `DTSTAMP:${timestamp}`,
-      event.allDay ? `DTSTART;VALUE=DATE:${icalDate(event.start)}` : `DTSTART:${stamp(event.start)}`,
-      ...(event.end ? [event.allDay ? `DTEND;VALUE=DATE:${icalDate(event.end)}` : `DTEND:${stamp(event.end)}`] : []),
+      event.feedAllDay ? `DTSTART;VALUE=DATE:${icalDate(event.start)}` : `DTSTART:${stamp(event.start)}`,
+      ...(event.end ? [event.feedAllDay ? `DTEND;VALUE=DATE:${icalDate(event.end)}` : `DTEND:${stamp(event.end)}`] : []),
       `SUMMARY:${textValue(event.title)}`,
       ...(event.details ? [`DESCRIPTION:${textValue(event.details)}`] : []),
       ...(event.venue ? [`LOCATION:${textValue(event.venue)}`] : []),
@@ -121,7 +123,9 @@ export function makeCalendar(records, now = new Date()) {
   ].map(fold).join("\r\n")
   const events = all.map(event => ({
     id: event.id, title: event.title, year: event.start.year, month: event.start.month - 1, day: event.start.day,
-    time: event.allDay ? undefined : `${event.start.toFormat("h:mm a")}${event.end ? ` – ${event.end.toFormat("h:mm a")}` : ""} ET`,
+    time: event.feedAllDay ? undefined : `${event.start.toFormat("h:mm a")}${event.end ? ` – ${event.end.toFormat("h:mm a")}` : ""} ET`,
+    startTime: event.feedAllDay ? undefined : event.startTime,
+    allDay: event.displayAllDay,
     details: event.details, venue: event.venue, poster: event.poster, contact: event.contact, contactEmail: event.contactEmail,
   }))
   return { events, ics }

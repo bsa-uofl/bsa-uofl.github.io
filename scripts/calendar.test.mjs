@@ -3,6 +3,7 @@ import test from "node:test"
 import ical from "node-ical"
 import { makeCalendar, parseImport } from "./calendar.mjs"
 import { reconcile } from "./sync-events.mjs"
+import { louisvilleToday, nextEventAfterMonth, upcomingEvents } from "../src/event-schedule.mjs"
 
 const now = new Date("2026-06-01T00:00:00Z")
 const calendar = (...events) => ["BEGIN:VCALENDAR", "VERSION:2.0", ...events.flatMap(lines => ["BEGIN:VEVENT", ...lines, "END:VEVENT"]), "END:VCALENDAR", ""].join("\r\n")
@@ -15,6 +16,7 @@ test("publishes saved records as a valid feed with Louisville times", () => {
     { id: "dinner", title: "Dinner", date: "2026-06-04", startTime: "18:30", endTime: "20:00" },
   ], now)
   assert.deepEqual(events.map(({ day, time }) => [day, time]), [[14, undefined], [4, "6:30 PM – 8:00 PM ET"]])
+  assert.equal(events[1].startTime, "18:30")
   assert.match(ics, /DTSTART;VALUE=DATE:20260414/)
   assert.match(ics, /DTSTART:20260604T223000Z/)
   assert.match(ics, /DTEND:20260605T000000Z/)
@@ -104,4 +106,29 @@ test("rejects invalid event data and iCal", () => {
   assert.throws(() => makeCalendar([{ id: "bad", title: "Untimed", date: "2026-06-04", endTime: "15:00" }]), /end time/)
   assert.throws(() => parseImport("not an iCal file", now), /valid .ics/)
   assert.match(makeCalendar([], now).ics, /END:VCALENDAR\r\n$/)
+})
+
+test("upcoming events use Louisville dates and cross year boundaries without wrapping", () => {
+  const records = [
+    { id: "old", title: "Past", year: 2026, month: 10, day: 1, allDay: true },
+    { id: "jan", title: "January", year: 2027, month: 0, day: 3, allDay: true },
+    { id: "evening", title: "Evening", year: 2026, month: 11, day: 22, startTime: "18:00" },
+    { id: "morning", title: "Morning", year: 2026, month: 11, day: 22, startTime: "09:00" },
+  ]
+  assert.equal(louisvilleToday(new Date("2026-12-23T03:00:00Z")), "2026-12-22")
+  assert.deepEqual(upcomingEvents(records, "2026-12-22").map(event => event.id), ["morning", "evening", "jan"])
+  assert.equal(nextEventAfterMonth(records, 2026, 11, "2026-12-22")?.id, "jan")
+  assert.equal(nextEventAfterMonth(records, 2027, 0, "2026-12-22"), undefined)
+  assert.deepEqual(upcomingEvents([], "2026-12-22"), [])
+  assert.deepEqual(upcomingEvents([records[1]], "2026-12-22").map(event => event.id), ["jan"])
+})
+
+test("all-day status is explicit while an unknown time stays unconfirmed on the website", () => {
+  const importedEvent = reconcile([], imported(day("all-day", "20260604", "Festival")))[0]
+  assert.equal(importedEvent.allDay, true)
+  assert.equal(makeCalendar([importedEvent], now).events[0].allDay, true)
+  const unknown = makeCalendar([{ id: "manual", title: "Meeting", date: "2026-06-04" }], now)
+  assert.equal(unknown.events[0].allDay, false)
+  assert.equal(unknown.events[0].time, undefined)
+  assert.match(unknown.ics, /DTSTART;VALUE=DATE:20260604/)
 })

@@ -9,18 +9,10 @@ export type CalendarEvent = {
   contact?: string
   contactEmail?: string
   time?: string
+  startTime?: string
+  allDay?: boolean
   venue?: string
   preview?: boolean
-}
-
-export function exampleSchedule(year: number): CalendarEvent[] {
-  return [
-    { id: "boishakh", year, month: 3, day: 14, title: "Pohela Boishakh", poster: "events/pohela-boishakh.webp", details: "A Bengali New Year celebration with music, festive attire, and food.", contact: "Cultural events team" },
-    { id: "picnic", year, month: 6, day: 18, title: "Community Picnic", poster: "events/community-picnic.webp", details: "An outdoor get-together for students, alumni, and friends.", contact: "Community events team" },
-    { id: "welcome", year, month: 7, day: 29, title: "Student Welcome", poster: "campus-community.webp", details: "Meet fellow students and get to know the BSA UofL community.", contact: "Student welcome team" },
-    { id: "culture", year, month: 9, day: 17, title: "Cultural Night", poster: "events/cultural-night.webp", details: "An evening of performances celebrating Bangladeshi culture.", contact: "Cultural events team" },
-    { id: "dinner", year, month: 11, day: 12, title: "Community Dinner", poster: "events/eid-dinner.webp", details: "Share a meal and reconnect with fellow students and alumni at the end of the semester.", contact: "Community events team" },
-  ].map(event => ({ ...event, preview: true }))
 }
 
 type SocialChannel = { label: string; icon: "instagram" | "facebook" | "people" | "mail" | "video"; href?: string }
